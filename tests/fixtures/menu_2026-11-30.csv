@@ -1,0 +1,302 @@
+recipe_id,name,meal_period,meal_hours,station,dietary,allergens,serving_size,calories,protein_g,carbs_g,fat_g
+6774,Scrambled Eggs,Breakfast,7am-10:30am,Comfort,"vegetarian, made_without_gluten, halal","egg, milk",0.5 cup,200.0,17.0,0.0,13.0
+3559,Turkey Sausage Patty,Breakfast,7am-10:30am,Comfort,made_without_gluten,,1 each,90.0,7.0,0.0,6.0
+588,Hash Brown Potatoes,Breakfast,7am-10:30am,Comfort,"vegan, vegetarian, made_without_gluten, halal",,½ cup,130.0,2.0,21.0,4.5
+6606,Blueberry Buttermilk Pancakes,Breakfast,7am-10:30am,Comfort,"vegetarian, halal","wheat, milk, gluten",1 Serving,170.0,5.0,37.0,1.0
+2361,Southern Biscuit,Breakfast,7am-10:30am,Comfort,vegetarian,"wheat, milk, gluten",1 Serving,180.0,4.0,25.0,7.0
+7418,Sausage Gravy,Breakfast,7am-10:30am,Comfort,pork,"wheat, milk, gluten",1 serving,80.0,2.0,4.0,7.0
+8153,Golden Waffles,Breakfast,7am-10:30am,Waffles/Bagel,vegetarian,"egg, soy, wheat, milk, sesame, gluten",1 each,150.0,3.0,30.0,1.5
+8158,Plain Bagel,Breakfast,7am-10:30am,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,260.0,9.0,54.0,1.5
+8157,Everything Bagel,Breakfast,7am-10:30am,Waffles/Bagel,"vegan, vegetarian","soy, wheat, sesame, gluten",1 each,280.0,10.0,54.0,3.5
+8156,Cinnamon Raisin Swirl Bagel,Breakfast,7am-10:30am,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,270.0,9.0,55.0,2.0
+350,Strawberry Cream Cheese,Breakfast,7am-10:30am,Waffles/Bagel,"vegetarian, made_without_gluten",milk,1 oz,70.0,1.0,6.0,4.0
+8154,Plain Cream Cheese,Breakfast,7am-10:30am,Waffles/Bagel,"vegetarian, made_without_gluten",milk,2 floz,210.0,4.0,3.0,20.0
+3138,Whipped Butter,Breakfast,7am-10:30am,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,200.0,0.0,0.0,22.0
+3137,Whipped Honey Butter,Breakfast,7am-10:30am,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,150.0,0.0,10.0,13.0
+5608,Egg Whites,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten, halal",egg,3 oz,45.0,9.0,0.85,0.0
+6947,Breakfast Blend Eggs,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten, halal",egg,3 oz,130.0,11.0,0.0,8.0
+5496,Turkey Sausage Patty,Breakfast,7am-10:30am,Grill,made_without_gluten,,1 Serving,90.0,7.0,0.0,6.0
+415,American Cheese,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten",milk,1 Slice,50.0,3.0,1.0,4.0
+179,Shredded Cheddar Cheese,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten",milk,¼ cup,60.0,3.0,0.77,4.5
+372,Diced Yellow Onions,Breakfast,7am-10:30am,Grill,"vegan, vegetarian, made_without_gluten, halal",,1 oz,10.0,0.0,3.0,0.0
+452,Sliced Mushroom,Breakfast,7am-10:30am,Grill,"vegan, vegetarian, made_without_gluten, halal",,¼ cup,5.0,1.0,1.0,0.0
+1796,Sliced Mixed Bell Peppers,Breakfast,7am-10:30am,Grill,"vegan, vegetarian, made_without_gluten, halal",,1 oz,5.0,0.0,2.0,0.0
+7037,Bacon Pieces,Breakfast,7am-10:30am,Grill,"made_without_gluten, pork",,1 oz,140.0,9.0,1.0,11.0
+587,Shredded Mozzarella,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten",milk,1 oz,80.0,7.0,2.0,5.0
+7048,Fresh Spinach,Breakfast,7am-10:30am,Grill,"vegan, vegetarian, made_without_gluten, halal",,1 cup,5.0,1.0,0.75,0.0
+5223,Pork Sausage Patty,Breakfast,7am-10:30am,Grill,"made_without_gluten, pork",,1 each,170.0,5.0,0.0,17.0
+2533,Buttered Croissant,Breakfast,7am-10:30am,Grill,vegetarian,"egg, soy, wheat, milk, gluten",1 each,270.0,8.0,43.0,8.0
+648,Hard Boiled Egg,Breakfast,7am-10:30am,Grill,"vegetarian, made_without_gluten, halal",egg,1 each,90.0,7.0,0.64,6.0
+308,Caramel Apple Mini Muffin,Breakfast,7am-10:30am,Sweets,"vegetarian, halal","egg, soy, wheat, milk, gluten",1 each,90.0,1.0,16.0,2.0
+303,Bananaberry Mini Muffin,Breakfast,7am-10:30am,Sweets,"vegetarian, halal","egg, soy, wheat, milk, gluten",1 each,80.0,1.0,15.0,2.0
+6012,Assorted Danish,Breakfast,7am-10:30am,Sweets,,"egg, soy, wheat, milk, gluten",1 each,120.0,2.0,17.0,5.0
+264,Double Chocolate Chip Mini Muffin,Breakfast,7am-10:30am,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,120.0,1.0,21.0,3.5
+982,Cranberry Orange Mini Muffin,Breakfast,7am-10:30am,Sweets,"vegetarian, halal","egg, soy, wheat, milk, gluten",1 each,80.0,1.0,14.0,2.0
+307,Vanilla Iced Donut with Sprinkles,Breakfast,7am-10:30am,Sweets,vegetarian,"soy, wheat, milk, gluten",1 each,470.0,4.0,68.0,20.0
+5938,Fried Just Egg,Breakfast,7am-10:30am,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,120.0,7.0,2.0,9.0
+8185,True Balance Pancake,Breakfast,7am-10:30am,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,200.0,3.0,45.0,1.0
+3804,Beyond Sausage®,Breakfast,7am-10:30am,True Balance,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,240.0,16.0,6.0,17.0
+5301,Applesauce,Breakfast,7am-10:30am,True Balance,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,60.0,0.0,16.0,0.0
+5223,Pork Sausage Patty,Breakfast,7am-10:30am,True Balance,"made_without_gluten, pork",,1 each,170.0,5.0,0.0,17.0
+5289,O'Brien Potatoes,Breakfast,7am-10:30am,True Balance,"vegan, vegetarian, made_without_gluten, halal",,½ cup,130.0,2.0,17.0,7.0
+351,Nonfat Yogurt Strawberry,Breakfast,7am-10:30am,Produce Market,"vegetarian, made_without_gluten",milk,4 oz,80.0,4.0,16.0,0.0
+7871,Pineapple Overnight Oats,Breakfast,7am-10:30am,Produce Market,"vegetarian, halal","wheat, milk, gluten",0.5 cup,170.0,5.0,26.0,6.0
+5303,Nonfat Greek Yogurt,Breakfast,7am-10:30am,Produce Market,"vegetarian, made_without_gluten, halal",milk,4 oz,110.0,10.0,5.0,6.0
+3401,Greek Yogurt Nonfat Vanilla,Breakfast,7am-10:30am,Produce Market,"vegetarian, made_without_gluten",milk,½ cup,130.0,14.0,19.0,0.0
+1532,Red Grapes,Breakfast,7am-10:30am,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,80.0,1.0,21.0,0.0
+7961,Strawberries,Breakfast,7am-10:30am,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 oz,10.0,0.0,2.0,0.0
+6425,Fresh Cantaloupe,Breakfast,7am-10:30am,Produce Market,"vegan, vegetarian, made_without_gluten",,½ cup,40.0,0.95,9.0,0.0
+5272,Grits,Breakfast,7am-10:30am,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 cup,80.0,2.0,17.0,0.0
+1640,Old Fashioned Oatmeal,Breakfast,7am-10:30am,Produce Market,"vegan, vegetarian, halal","wheat, gluten",½ cup,90.0,3.0,17.0,2.0
+2013,Coke,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+3713,Pibb XTRA Soda,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+2011,Barq's Root Beer,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,30.0,0.0
+2016,Ginger Ale,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,22.0,0.0
+2008,Powerade Mountain Blast,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,50.0,0.0,14.0,0.0
+2014,Sprite,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,25.0,0.0
+2012,Cherry Coke,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
+2015,Diet Coke,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+2009,Coke Zero,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+3715,Minute Maid Lemonade,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
+3714,Mello Yello,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,110.0,0.0,31.0,0.0
+3735,Vitamin WaterXXX:Acai-Blueberry-Pomegranate,Breakfast,7am-10:30am,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,50.0,0.0,13.0,0.0
+6774,Scrambled Eggs,Pre-lunch,10:30am-11am,Comfort,"vegetarian, made_without_gluten, halal","egg, milk",0.5 cup,200.0,17.0,0.0,13.0
+3559,Turkey Sausage Patty,Pre-lunch,10:30am-11am,Comfort,made_without_gluten,,1 each,90.0,7.0,0.0,6.0
+588,Hash Brown Potatoes,Pre-lunch,10:30am-11am,Comfort,"vegan, vegetarian, made_without_gluten, halal",,½ cup,130.0,2.0,21.0,4.5
+6606,Blueberry Buttermilk Pancakes,Pre-lunch,10:30am-11am,Comfort,"vegetarian, halal","wheat, milk, gluten",1 Serving,170.0,5.0,37.0,1.0
+2361,Southern Biscuit,Pre-lunch,10:30am-11am,Comfort,vegetarian,"wheat, milk, gluten",1 Serving,180.0,4.0,25.0,7.0
+7418,Sausage Gravy,Pre-lunch,10:30am-11am,Comfort,pork,"wheat, milk, gluten",1 serving,80.0,2.0,4.0,7.0
+8153,Golden Waffles,Pre-lunch,10:30am-11am,Waffles/Bagel,vegetarian,"egg, soy, wheat, milk, sesame, gluten",1 each,150.0,3.0,30.0,1.5
+8158,Plain Bagel,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,260.0,9.0,54.0,1.5
+8157,Everything Bagel,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegan, vegetarian","soy, wheat, sesame, gluten",1 each,280.0,10.0,54.0,3.5
+8156,Cinnamon Raisin Swirl Bagel,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,270.0,9.0,55.0,2.0
+350,Strawberry Cream Cheese,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegetarian, made_without_gluten",milk,1 oz,70.0,1.0,6.0,4.0
+8154,Plain Cream Cheese,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegetarian, made_without_gluten",milk,2 floz,210.0,4.0,3.0,20.0
+3138,Whipped Butter,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,200.0,0.0,0.0,22.0
+3137,Whipped Honey Butter,Pre-lunch,10:30am-11am,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,150.0,0.0,10.0,13.0
+427,Classic Cheese Pizza,Pre-lunch,10:30am-11am,Oven,vegetarian,"wheat, milk, gluten",1 each,150.0,8.0,12.0,7.0
+684,Margherita Pizza,Pre-lunch,10:30am-11am,Oven,vegetarian,"wheat, milk, gluten",1 serving,250.0,12.0,33.0,8.0
+44,Pepperoni Pizza,Pre-lunch,10:30am-11am,Oven,pork,"wheat, milk, gluten",1 each,170.0,9.0,12.0,10.0
+3086,Chicken & Shrimp Creole,Lunch,11am-4pm,Comfort,,"wheat, milk, shellfish, gluten",1 serving,330.0,25.0,19.0,18.0
+1262,Red Beans and Rice,Lunch,11am-4pm,Comfort,"vegan, vegetarian, made_without_gluten, halal",,0.5 cup,130.0,4.0,27.0,1.0
+6774,Scrambled Eggs,Lunch,11am-4pm,Comfort,"vegetarian, made_without_gluten, halal","egg, milk",0.5 cup,200.0,17.0,0.0,13.0
+2361,Southern Biscuit,Lunch,11am-4pm,Comfort,vegetarian,"wheat, milk, gluten",1 Serving,180.0,4.0,25.0,7.0
+3559,Turkey Sausage Patty,Lunch,11am-4pm,Comfort,made_without_gluten,,1 each,90.0,7.0,0.0,6.0
+8153,Golden Waffles,Lunch,11am-4pm,Waffles/Bagel,vegetarian,"egg, soy, wheat, milk, sesame, gluten",1 each,150.0,3.0,30.0,1.5
+8142,Vegetable Cream Cheese,Lunch,11am-4pm,Waffles/Bagel,"vegetarian, made_without_gluten",milk,1 floz,160.0,3.0,4.0,14.0
+8158,Plain Bagel,Lunch,11am-4pm,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,260.0,9.0,54.0,1.5
+8157,Everything Bagel,Lunch,11am-4pm,Waffles/Bagel,"vegan, vegetarian","soy, wheat, sesame, gluten",1 each,280.0,10.0,54.0,3.5
+8156,Cinnamon Raisin Swirl Bagel,Lunch,11am-4pm,Waffles/Bagel,"vegan, vegetarian","wheat, sesame, gluten",1 each,270.0,9.0,55.0,2.0
+8154,Plain Cream Cheese,Lunch,11am-4pm,Waffles/Bagel,"vegetarian, made_without_gluten",milk,2 floz,210.0,4.0,3.0,20.0
+3138,Whipped Butter,Lunch,11am-4pm,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,200.0,0.0,0.0,22.0
+3137,Whipped Honey Butter,Lunch,11am-4pm,Waffles/Bagel,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,150.0,0.0,10.0,13.0
+1141,Chicken Shawarma,Lunch,11am-4pm,Halal,"made_without_gluten, halal",,½ cup,170.0,16.0,1.0,12.0
+7121,Red Lentil & Qunioa Blend,Lunch,11am-4pm,Halal,"vegan, vegetarian, made_without_gluten, halal",,1 cup,190.0,8.0,33.0,3.0
+6369,Tomato Cucumber Salad,Lunch,11am-4pm,Halal,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,25.0,0.0,3.0,1.0
+5948,Tzatziki Sauce,Lunch,11am-4pm,Halal,"vegetarian, made_without_gluten, halal",milk,2 Tbsp,30.0,1.0,1.0,2.0
+480,Hummus,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",sesame,0.5 cup,240.0,5.0,14.0,19.0
+2273,Roasted Red Pepper Hummus,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",sesame,½ cup,140.0,5.0,16.0,7.0
+7063,Tofu,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",soy,1 oz,40.0,4.0,0.77,2.0
+5843,Diced Red Onion,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,10.0,0.0,3.0,0.0
+3675,Diced Cucumber,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,1 serving,10.0,0.0,2.0,0.0
+6048,Pita Wedges,Lunch,11am-4pm,Hummus Station,"vegetarian, halal","wheat, milk, gluten",1 Serving,25.0,1.0,5.0,0.0
+7086,Diced Tomatoes,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,2 oz,10.0,0.0,2.0,0.0
+1039,Edamame,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",soy,¼ cup,120.0,10.0,9.0,5.0
+7873,Marinated Mixed Olives,Lunch,11am-4pm,Hummus Station,"vegan, vegetarian, made_without_gluten",,0.5 cup,130.0,1.0,4.0,12.0
+427,Classic Cheese Pizza,Lunch,11am-4pm,Oven,vegetarian,"wheat, milk, gluten",1 each,150.0,8.0,12.0,7.0
+684,Margherita Pizza,Lunch,11am-4pm,Oven,vegetarian,"wheat, milk, gluten",1 serving,250.0,12.0,33.0,8.0
+44,Pepperoni Pizza,Lunch,11am-4pm,Oven,pork,"wheat, milk, gluten",1 each,170.0,9.0,12.0,10.0
+3270,Asian Grilled Chicken Sandwich,Lunch,11am-4pm,Grill,,"wheat, sesame, gluten",1 each,470.0,40.0,39.0,16.0
+7812,Vegan Chick'n Sandwich,Lunch,11am-4pm,Grill,"vegan, vegetarian","soy, wheat, gluten",1 each,400.0,28.0,54.0,11.0
+789,Crispy Sweet Potato Fries,Lunch,11am-4pm,Grill,"vegan, vegetarian, made_without_gluten, halal",,3.25 oz,230.0,2.0,35.0,9.0
+7874,Chicken Noodle Soup,Lunch,11am-4pm,Soup,,"egg, soy, wheat, gluten",6 floz,50.0,3.0,7.0,1.0
+5988,Tomato Basil Soup,Lunch,11am-4pm,Soup,halal,"wheat, milk, gluten",1 cup,230.0,2.0,16.0,17.0
+6115,Pasta Noodle,Lunch,11am-4pm,Pasta,"vegan, vegetarian, halal","wheat, gluten",1 Serving,0.0,0.0,0.0,0.0
+3659,Red Lentil Pasta,Lunch,11am-4pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,½ cup,80.0,6.0,16.0,6.0
+7063,Tofu,Lunch,11am-4pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",soy,1 oz,40.0,4.0,0.77,2.0
+369,Diced Chicken,Lunch,11am-4pm,Pasta,"made_without_gluten, halal",,1 serving,150.0,25.0,0.0,4.5
+3565,Grilled Italian Sausage,Lunch,11am-4pm,Pasta,"made_without_gluten, pork",,1 each,360.0,17.0,4.0,31.0
+372,Diced Yellow Onions,Lunch,11am-4pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,1 oz,10.0,0.0,3.0,0.0
+7045,Sauteed Red and Green Peppers,Lunch,11am-4pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,2 oz,15.0,0.0,2.0,0.5
+575,Marinara Sauce,Lunch,11am-4pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,0.25 cup,50.0,1.0,4.0,3.0
+6117,Alfredo Sauce,Lunch,11am-4pm,Pasta,made_without_gluten,milk,1 Serving,60.0,1.0,7.0,3.0
+7875,Rigatoni Bolognese,Lunch,11am-4pm,Pasta,pork,"wheat, milk, gluten",0.75 cup,300.0,16.0,30.0,13.0
+7877,Plant-Based Chicken Noodle Bowl,Lunch,11am-4pm,Plant Power,"vegan, vegetarian","soy, wheat, sesame, gluten",0.75 cup,190.0,10.0,31.0,4.0
+5280,Sugar Cookie,Lunch,11am-4pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,120.0,1.0,17.0,5.0
+5282,Oatmeal Raisin Cookie,Lunch,11am-4pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,110.0,1.0,18.0,4.0
+57,Chocolate Chip Cookie,Lunch,11am-4pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,130.0,1.0,17.0,6.0
+946,Lucky Charms Bar,Lunch,11am-4pm,Sweets,"made_without_gluten, pork","soy, milk",1 each,140.0,1.0,24.0,5.0
+201,Salted Caramel Mini Cupcake,Lunch,11am-4pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,160.0,1.0,27.0,5.0
+134,Boston Cream Parfait,Lunch,11am-4pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,190.0,2.0,35.0,4.5
+5249,Honey BBQ Turkey,Lunch,11am-4pm,True Balance,"made_without_gluten, halal",,1 Serving,150.0,21.0,3.0,6.0
+8162,Chocolate Chunk Cookie,Lunch,11am-4pm,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,190.0,2.0,0.0,8.0
+8161,Fudge Brownie Cookie,Lunch,11am-4pm,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,170.0,3.0,27.0,8.0
+6273,Hoppin' John,Lunch,11am-4pm,True Balance,"made_without_gluten, pork",,1 Serving,170.0,6.0,24.0,5.0
+403,Steamed Fresh Broccoli,Lunch,11am-4pm,True Balance,"vegan, vegetarian, made_without_gluten, halal",,½ cup,20.0,1.0,4.0,0.0
+2113,Grilled Seasoned Chicken Breast,Lunch,11am-4pm,True Balance,"made_without_gluten, halal",,1 each,220.0,34.0,0.0,8.0
+86,White Rice,Lunch,11am-4pm,True Balance,"vegan, vegetarian, made_without_gluten, halal",,½ cup,120.0,2.0,27.0,0.0
+3788,Sushi Rice,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten",,½ cup,140.0,2.0,31.0,0.0
+7872,Beef Strips,Lunch,11am-4pm,True Balance MTO,"made_without_gluten, halal",,1 oz,35.0,6.0,0.0,0.5
+495,Cucumbers,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.84,0.0
+381,Fresh Jalapenos,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.85,0.0
+6458,Red Pickled Cabbage,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,10.0,0.0,3.0,0.0
+540,Sliced Carrots,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 oz,15.0,0.0,3.0,0.0
+389,Sliced Scallions,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 oz,0.0,0.0,1.0,0.0
+7016,Sweet Chili Sauce,Lunch,11am-4pm,True Balance MTO,"vegan, vegetarian, made_without_gluten",,2 tbsp,80.0,0.0,21.0,0.0
+7888,Beef Vindaloo,Lunch,11am-4pm,Spice Root,made_without_gluten,,0.5 cup,180.0,21.0,9.0,7.0
+209,Bombay Aloo,Lunch,11am-4pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,0.5 cup,140.0,2.0,18.0,7.0
+7889,Chicken Vindaloo,Lunch,11am-4pm,Spice Root,made_without_gluten,,0.5 cup,130.0,14.0,8.0,5.0
+7699,Grilled Naan,Lunch,11am-4pm,Spice Root,"vegetarian, halal","wheat, milk, gluten",1 each,250.0,8.0,41.0,7.0
+1831,Lemon Ginger Basmati Rice,Lunch,11am-4pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,0.5 cup,170.0,3.0,32.0,2.5
+3973,Cilantro Mint Chutney,Lunch,11am-4pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,¼ cup,15.0,1.0,4.0,0.0
+3023,Raita,Lunch,11am-4pm,Spice Root,"vegetarian, made_without_gluten, halal",milk,2 floz,45.0,4.0,2.0,2.0
+1003,Mac & Cheese,Lunch,11am-4pm,Loaded Creations,vegetarian,"wheat, milk, gluten",½ cup,210.0,9.0,24.0,10.0
+7124,Green Scallions,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,1 tbsp,0.0,0.0,0.0,0.0
+6720,Jalapenos,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 tbsp,5.0,0.0,1.0,0.0
+448,Diced Chicken,Lunch,11am-4pm,Loaded Creations,made_without_gluten,,1 oz,60.0,5.0,0.0,4.0
+890,Barbecue Sauce - Sweet Baby Ray's,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten",,1 floz,70.0,0.0,18.0,0.0
+5970,McCormick Buffalo Sauce,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,10.0,0.0,0.97,0.0
+5255,Garlic Broccoli,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten",,½ cup,40.0,2.0,3.0,2.5
+179,Shredded Cheddar Cheese,Lunch,11am-4pm,Loaded Creations,"vegetarian, made_without_gluten",milk,¼ cup,60.0,3.0,0.77,4.5
+2729,Caramelized Onions,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,50.0,0.0,4.0,3.0
+7086,Diced Tomatoes,Lunch,11am-4pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 oz,10.0,0.0,2.0,0.0
+5893,Diced Ham,Lunch,11am-4pm,Loaded Creations,"made_without_gluten, pork",,2 Tbsp,35.0,5.0,2.0,1.0
+7037,Bacon Pieces,Lunch,11am-4pm,Loaded Creations,"made_without_gluten, pork",,1 oz,140.0,9.0,1.0,11.0
+297,Fresh Fruit Salad,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,35.0,0.0,9.0,0.0
+489,Spinach,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten",,2 Tbsp,5.0,0.67,1.0,0.0
+289,Spring Salad Mix,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,5.0,0.0,1.0,0.0
+502,Romaine Lettuce,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 cup,10.0,0.0,2.0,0.0
+378,Shredded Carrots,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,¼ cup,15.0,0.0,3.0,0.0
+506,Sliced Red Onion,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 oz,15.0,0.0,3.0,0.0
+1796,Sliced Mixed Bell Peppers,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 oz,5.0,0.0,2.0,0.0
+495,Cucumbers,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.84,0.0
+3952,Grape Tomatoes,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,5.0,0.0,3.0,0.0
+287,Garbanzo Beans,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,35.0,2.0,6.0,0.5
+649,Chopped Hard Cooked Egg,Lunch,11am-4pm,Produce Market,"vegetarian, made_without_gluten",egg,1 oz,45.0,4.0,0.0,3.0
+2217,Feta Cheese Crumbles,Lunch,11am-4pm,Produce Market,"vegetarian, made_without_gluten, halal",milk,1 oz,80.0,5.0,0.99,6.0
+494,Croutons,Lunch,11am-4pm,Produce Market,vegetarian,"wheat, milk, gluten",¼ cup,120.0,4.0,20.0,4.0
+3405,Non-fat Strawberry Greek Yogurt,Lunch,11am-4pm,Produce Market,"vegetarian, made_without_gluten","milk, sesame",½ cup,90.0,9.0,13.0,0.0
+503,Sliced Beets,Lunch,11am-4pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,4 oz,50.0,1.0,12.0,0.0
+3416,Ranch,Lunch,11am-4pm,Salad Dressings,"vegetarian, made_without_gluten, halal","egg, milk",2 Tbsp,100.0,0.0,0.98,11.0
+7024,Blue Cheese Dressing,Lunch,11am-4pm,Salad Dressings,"vegetarian, made_without_gluten","egg, milk",1 serving,150.0,1.0,1.0,16.0
+8113,Creamy Caesar Dressing,Lunch,11am-4pm,Salad Dressings,made_without_gluten,"milk, fish",1 floz,150.0,1.0,0.98,16.0
+5320,Balsamic Vinaigrette,Lunch,11am-4pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,1 serving,120.0,0.0,9.0,9.0
+8120,Lite Raspberry Vinaigrette,Lunch,11am-4pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,1 floz,70.0,0.0,4.0,5.0
+7827,Fat-Free French Dressing,Lunch,11am-4pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,2 tbsp,40.0,0.0,9.0,6.0
+2013,Coke,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+2015,Diet Coke,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+2009,Coke Zero,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+2012,Cherry Coke,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
+3713,Pibb XTRA Soda,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+2011,Barq's Root Beer,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,30.0,0.0
+2016,Ginger Ale,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,22.0,0.0
+2008,Powerade Mountain Blast,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,50.0,0.0,14.0,0.0
+2014,Sprite,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,25.0,0.0
+3715,Minute Maid Lemonade,Lunch,11am-4pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
+3306,Salisbury Steak & Mushroom Sauce,Dinner,4pm-8pm,Comfort,,"egg, soy, wheat, milk, sesame",1 Serving,360.0,20.0,12.0,24.0
+54,Fresh Whole Green Beans,Dinner,4pm-8pm,Comfort,"vegan, vegetarian, made_without_gluten, halal",,½ cup,30.0,2.0,7.0,0.0
+1101,Creamy Mashed Potatoes,Dinner,4pm-8pm,Comfort,"vegetarian, made_without_gluten, halal",milk,½ cup,120.0,2.0,21.0,3.0
+7882,Mediterranean Beef Bowl,Dinner,4pm-8pm,Halal,halal,"wheat, milk, gluten",1 each,360.0,22.0,23.0,21.0
+480,Hummus,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",sesame,0.5 cup,240.0,5.0,14.0,19.0
+2273,Roasted Red Pepper Hummus,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",sesame,½ cup,140.0,5.0,16.0,7.0
+7063,Tofu,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",soy,1 oz,40.0,4.0,0.77,2.0
+5843,Diced Red Onion,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,10.0,0.0,3.0,0.0
+3675,Diced Cucumber,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,1 serving,10.0,0.0,2.0,0.0
+6048,Pita Wedges,Dinner,4pm-8pm,Hummus Station,"vegetarian, halal","wheat, milk, gluten",1 Serving,25.0,1.0,5.0,0.0
+7086,Diced Tomatoes,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",,2 oz,10.0,0.0,2.0,0.0
+1039,Edamame,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten, halal",soy,¼ cup,120.0,10.0,9.0,5.0
+7873,Marinated Mixed Olives,Dinner,4pm-8pm,Hummus Station,"vegan, vegetarian, made_without_gluten",,0.5 cup,130.0,1.0,4.0,12.0
+702,Moroccan Carrot Salad and Mint,Dinner,4pm-8pm,Hummus Station,"vegetarian, made_without_gluten, halal",,0.5 cup,110.0,0.0,12.0,7.0
+427,Classic Cheese Pizza,Dinner,4pm-8pm,Oven,vegetarian,"wheat, milk, gluten",1 each,150.0,8.0,12.0,7.0
+44,Pepperoni Pizza,Dinner,4pm-8pm,Oven,pork,"wheat, milk, gluten",1 each,170.0,9.0,12.0,10.0
+8155,Mushroom & Onion Pizza,Dinner,4pm-8pm,Oven,vegetarian,"wheat, milk, gluten",1 serving,280.0,12.0,35.0,10.0
+5629,Cheeseburger,Dinner,4pm-8pm,Grill,halal,"wheat, milk, sesame, gluten",1 Serving,240.0,10.0,32.0,8.0
+7806,All American Beyond Burger®,Dinner,4pm-8pm,Grill,"vegan, vegetarian, halal","soy, wheat, gluten",1 each,530.0,27.0,45.0,28.0
+506,Sliced Red Onion,Dinner,4pm-8pm,Grill,"vegan, vegetarian, made_without_gluten, halal",,1 oz,15.0,0.0,3.0,0.0
+7053,Sliced Tomatoes,Dinner,4pm-8pm,Grill,"vegan, vegetarian, made_without_gluten, halal",,1 serving,0.0,0.0,0.91,0.0
+6944,Crinkle French Fries,Dinner,4pm-8pm,Grill,"vegan, vegetarian, made_without_gluten",,1 serving,170.0,2.0,28.0,6.0
+7874,Chicken Noodle Soup,Dinner,4pm-8pm,Soup,,"egg, soy, wheat, gluten",6 floz,50.0,3.0,7.0,1.0
+5988,Tomato Basil Soup,Dinner,4pm-8pm,Soup,halal,"wheat, milk, gluten",1 cup,230.0,2.0,16.0,17.0
+3659,Red Lentil Pasta,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,½ cup,80.0,6.0,16.0,6.0
+7063,Tofu,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",soy,1 oz,40.0,4.0,0.77,2.0
+6115,Pasta Noodle,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, halal","wheat, gluten",1 Serving,0.0,0.0,0.0,0.0
+7875,Rigatoni Bolognese,Dinner,4pm-8pm,Pasta,pork,"wheat, milk, gluten",0.75 cup,300.0,16.0,30.0,13.0
+369,Diced Chicken,Dinner,4pm-8pm,Pasta,"made_without_gluten, halal",,1 serving,150.0,25.0,0.0,4.5
+3565,Grilled Italian Sausage,Dinner,4pm-8pm,Pasta,"made_without_gluten, pork",,1 each,360.0,17.0,4.0,31.0
+372,Diced Yellow Onions,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,1 oz,10.0,0.0,3.0,0.0
+7045,Sauteed Red and Green Peppers,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,2 oz,15.0,0.0,2.0,0.5
+575,Marinara Sauce,Dinner,4pm-8pm,Pasta,"vegan, vegetarian, made_without_gluten, halal",,0.25 cup,50.0,1.0,4.0,3.0
+6117,Alfredo Sauce,Dinner,4pm-8pm,Pasta,made_without_gluten,milk,1 Serving,60.0,1.0,7.0,3.0
+3170,Indian-Spiced Tofu Saute,Dinner,4pm-8pm,Plant Power,"vegan, vegetarian, made_without_gluten, halal",soy,1 Serving,190.0,9.0,30.0,3.5
+5280,Sugar Cookie,Dinner,4pm-8pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,120.0,1.0,17.0,5.0
+57,Chocolate Chip Cookie,Dinner,4pm-8pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,130.0,1.0,17.0,6.0
+5282,Oatmeal Raisin Cookie,Dinner,4pm-8pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,110.0,1.0,18.0,4.0
+7156,Oreo® Brownie,Dinner,4pm-8pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 serving,260.0,2.0,40.0,11.0
+737,Red Velvet Whoopie Pies,Dinner,4pm-8pm,Sweets,vegetarian,"egg, soy, wheat, milk, gluten",1 each,150.0,2.0,22.0,6.0
+7883,Cream Cheese Iced Carrot Cake,Dinner,4pm-8pm,Sweets,"vegetarian, halal","egg, soy, wheat, milk, gluten",1 serving,340.0,2.0,46.0,17.0
+5985,Sweet Chili Pork,Dinner,4pm-8pm,True Balance,"made_without_gluten, pork",,½ cup,290.0,26.0,8.0,17.0
+8162,Chocolate Chunk Cookie,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,190.0,2.0,0.0,8.0
+8162,Chocolate Chunk Cookie,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,190.0,2.0,0.0,8.0
+8162,Chocolate Chunk Cookie,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten",,1 each,190.0,2.0,0.0,8.0
+7880,Baby Bok Choy,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten, halal",,3 each,0.0,2.0,2.0,0.0
+5566,Seasoned Rice,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,130.0,2.0,27.0,1.0
+2113,Grilled Seasoned Chicken Breast,Dinner,4pm-8pm,True Balance,"made_without_gluten, halal",,1 each,220.0,34.0,0.0,8.0
+86,White Rice,Dinner,4pm-8pm,True Balance,"vegan, vegetarian, made_without_gluten, halal",,½ cup,120.0,2.0,27.0,0.0
+3788,Sushi Rice,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten",,½ cup,140.0,2.0,31.0,0.0
+7872,Beef Strips,Dinner,4pm-8pm,True Balance MTO,"made_without_gluten, halal",,1 oz,35.0,6.0,0.0,0.5
+495,Cucumbers,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.84,0.0
+381,Fresh Jalapenos,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.85,0.0
+6458,Red Pickled Cabbage,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 Serving,10.0,0.0,3.0,0.0
+540,Sliced Carrots,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 oz,15.0,0.0,3.0,0.0
+389,Sliced Scallions,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten, halal",,1 oz,0.0,0.0,1.0,0.0
+7016,Sweet Chili Sauce,Dinner,4pm-8pm,True Balance MTO,"vegan, vegetarian, made_without_gluten",,2 tbsp,80.0,0.0,21.0,0.0
+7888,Beef Vindaloo,Dinner,4pm-8pm,Spice Root,made_without_gluten,,0.5 cup,180.0,21.0,9.0,7.0
+209,Bombay Aloo,Dinner,4pm-8pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,0.5 cup,140.0,2.0,18.0,7.0
+7889,Chicken Vindaloo,Dinner,4pm-8pm,Spice Root,made_without_gluten,,0.5 cup,130.0,14.0,8.0,5.0
+7699,Grilled Naan,Dinner,4pm-8pm,Spice Root,"vegetarian, halal","wheat, milk, gluten",1 each,250.0,8.0,41.0,7.0
+1831,Lemon Ginger Basmati Rice,Dinner,4pm-8pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,0.5 cup,170.0,3.0,32.0,2.5
+3973,Cilantro Mint Chutney,Dinner,4pm-8pm,Spice Root,"vegan, vegetarian, made_without_gluten, halal",,¼ cup,15.0,1.0,4.0,0.0
+3023,Raita,Dinner,4pm-8pm,Spice Root,"vegetarian, made_without_gluten, halal",milk,2 floz,45.0,4.0,2.0,2.0
+1003,Mac & Cheese,Dinner,4pm-8pm,Loaded Creations,vegetarian,"wheat, milk, gluten",½ cup,210.0,9.0,24.0,10.0
+7124,Green Scallions,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,1 tbsp,0.0,0.0,0.0,0.0
+6720,Jalapenos,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 tbsp,5.0,0.0,1.0,0.0
+448,Diced Chicken,Dinner,4pm-8pm,Loaded Creations,made_without_gluten,,1 oz,60.0,5.0,0.0,4.0
+890,Barbecue Sauce - Sweet Baby Ray's,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten",,1 floz,70.0,0.0,18.0,0.0
+5970,McCormick Buffalo Sauce,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,10.0,0.0,0.97,0.0
+5255,Garlic Broccoli,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten",,½ cup,40.0,2.0,3.0,2.5
+179,Shredded Cheddar Cheese,Dinner,4pm-8pm,Loaded Creations,"vegetarian, made_without_gluten",milk,¼ cup,60.0,3.0,0.77,4.5
+2729,Caramelized Onions,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,50.0,0.0,4.0,3.0
+7086,Diced Tomatoes,Dinner,4pm-8pm,Loaded Creations,"vegan, vegetarian, made_without_gluten, halal",,2 oz,10.0,0.0,2.0,0.0
+5893,Diced Ham,Dinner,4pm-8pm,Loaded Creations,"made_without_gluten, pork",,2 Tbsp,35.0,5.0,2.0,1.0
+7037,Bacon Pieces,Dinner,4pm-8pm,Loaded Creations,"made_without_gluten, pork",,1 oz,140.0,9.0,1.0,11.0
+297,Fresh Fruit Salad,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,35.0,0.0,9.0,0.0
+489,Spinach,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten",,2 Tbsp,5.0,0.67,1.0,0.0
+289,Spring Salad Mix,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,5.0,0.0,1.0,0.0
+502,Romaine Lettuce,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 cup,10.0,0.0,2.0,0.0
+378,Shredded Carrots,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,¼ cup,15.0,0.0,3.0,0.0
+506,Sliced Red Onion,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 oz,15.0,0.0,3.0,0.0
+1796,Sliced Mixed Bell Peppers,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,1 oz,5.0,0.0,2.0,0.0
+495,Cucumbers,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,2 Tbsp,0.0,0.0,0.84,0.0
+3952,Grape Tomatoes,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,5.0,0.0,3.0,0.0
+287,Garbanzo Beans,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,½ cup,35.0,2.0,6.0,0.5
+649,Chopped Hard Cooked Egg,Dinner,4pm-8pm,Produce Market,"vegetarian, made_without_gluten",egg,1 oz,45.0,4.0,0.0,3.0
+2217,Feta Cheese Crumbles,Dinner,4pm-8pm,Produce Market,"vegetarian, made_without_gluten, halal",milk,1 oz,80.0,5.0,0.99,6.0
+494,Croutons,Dinner,4pm-8pm,Produce Market,vegetarian,"wheat, milk, gluten",¼ cup,120.0,4.0,20.0,4.0
+3405,Non-fat Strawberry Greek Yogurt,Dinner,4pm-8pm,Produce Market,"vegetarian, made_without_gluten","milk, sesame",½ cup,90.0,9.0,13.0,0.0
+503,Sliced Beets,Dinner,4pm-8pm,Produce Market,"vegan, vegetarian, made_without_gluten, halal",,4 oz,50.0,1.0,12.0,0.0
+3416,Ranch,Dinner,4pm-8pm,Salad Dressings,"vegetarian, made_without_gluten, halal","egg, milk",2 Tbsp,100.0,0.0,0.98,11.0
+7024,Blue Cheese Dressing,Dinner,4pm-8pm,Salad Dressings,"vegetarian, made_without_gluten","egg, milk",1 serving,150.0,1.0,1.0,16.0
+8113,Creamy Caesar Dressing,Dinner,4pm-8pm,Salad Dressings,made_without_gluten,"milk, fish",1 floz,150.0,1.0,0.98,16.0
+5320,Balsamic Vinaigrette,Dinner,4pm-8pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,1 serving,120.0,0.0,9.0,9.0
+8120,Lite Raspberry Vinaigrette,Dinner,4pm-8pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,1 floz,70.0,0.0,4.0,5.0
+7827,Fat-Free French Dressing,Dinner,4pm-8pm,Salad Dressings,"vegan, vegetarian, made_without_gluten",,2 tbsp,40.0,0.0,9.0,6.0
+2013,Coke,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+2015,Diet Coke,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+2009,Coke Zero,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,0.0,0.0,0.0,0.0
+2012,Cherry Coke,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
+3713,Pibb XTRA Soda,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,26.0,0.0
+2011,Barq's Root Beer,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,30.0,0.0
+2016,Ginger Ale,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,22.0,0.0
+2008,Powerade Mountain Blast,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,50.0,0.0,14.0,0.0
+2014,Sprite,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,90.0,0.0,25.0,0.0
+3715,Minute Maid Lemonade,Dinner,4pm-8pm,beverages,"vegan, vegetarian, made_without_gluten",,8 oz,100.0,0.0,28.0,0.0
