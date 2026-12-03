@@ -1,0 +1,79 @@
+
+{% extends "bootstrap_layout.html" %}
+
+{% block content %}
+
+<div class="row align-items-center g-5 py-4">
+
+    <div class="col-lg-7">
+
+        <h1 class="display-4 fw-bold mb-4">
+            Eat smarter in the dining hall.
+        </h1>
+
+        <p class="lead mb-4">
+            HungryHoyas helps Georgetown students build
+            balanced meals using the real menu at
+            The Table at Leo's.
+        </p>
+
+        <div class="mb-4">
+            <p>✓ Personalized calorie and macro goals</p>
+            <p>✓ Meal recommendations based on your preferences</p>
+            <p>✓ Track what you eat throughout the day</p>
+        </div>
+
+        <a href="/profile" class="btn btn-primary btn-lg me-2">
+            Get Started
+        </a>
+
+        <a href="/mission" class="btn btn-outline-secondary btn-lg">
+            Our Mission
+        </a>
+
+    </div>
+
+    <div class="col-lg-5">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+
+            <div class="card-body text-center">
+
+                <h2 class="fw-bold mb-3">HungryHoyas</h2>
+
+                <p class="text-muted">
+                    Good food. Smarter choices.
+                </p>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold">Already set up?</h5>
+
+                <p class="small text-muted">
+                    Enter your username to continue.
+                </p>
+
+                <form action="/login" method="POST">
+
+                    <input
+                        type="text"
+                        name="username"
+                        class="form-control mb-3"
+                        placeholder="Your username"
+                        required
+                    >
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Continue
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
