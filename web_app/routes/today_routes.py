@@ -69,25 +69,62 @@ def today():
     target = meal_target(goals, eaten, meals_left=2)
 
 
-    # Generate recommendations from the saved sample menu.
+   
+    # Check whether the student requested a dessert.
+    include_treat = request.args.get("include_treat") == "1"
+    session["demo_include_treat"] = include_treat
+
+
     plates = recommend_plates(
         options_df=lunch_items,
         target=target,
-        n=3
+        n=3,
+        include_treat=include_treat
     )
+
 
 
     # Remember how many demo plates can be selected.
     session["demo_plate_count"] = len(plates)
 
-    # Retrieve plates the student selected in this demo session.
-    logged_indices = session.get("logged_plate_indices", [])
 
-    logged_plates = [
-        plates[index]
-        for index in logged_indices
-        if type(index) is int and 0 <= index < len(plates)
+
+    # Keep a snapshot of the current demo recommendations.
+    # compact session-safe plate snapshots.
+    session["demo_current_plates"] = [
+        {
+            "items": [
+                {"name": str(item["name"])}
+                for item in plate["items"]
+            ],
+            "totals": {
+                macro: float(plate["totals"][macro])
+                for macro in (
+                    "calories", "protein_g", "carbs_g", "fat_g"
+                )
+            }
+        }
+        for plate in plates
     ]
+
+    # Retrieve plates the student selected in this demo session.
+    
+    # Read saved plate snapshots instead of current recommendations.
+    logged_plates = session.get("demo_logged_plates")
+
+    # came from ChatGPT: migrate older index-only demo sessions.
+    if logged_plates is None:
+        previous_indices = session.get("logged_plate_indices", [])
+        current_plates = session.get("demo_current_plates", [])
+
+        logged_plates = [
+            current_plates[index]
+            for index in previous_indices
+            if type(index) is int
+            and 0 <= index < len(current_plates)
+        ]
+
+        session["demo_logged_plates"] = logged_plates
 
 
     # Calculate nutrition totals from logged demo plates.
@@ -110,7 +147,9 @@ def today():
         plates=plates,
         logged_plates=logged_plates,
         logged_totals=logged_totals,
-        daily_goals=goals
+        daily_goals=goals,
+        include_treat=include_treat
+
 
 
     )
@@ -128,25 +167,47 @@ def log_plate():
         "plate_index", type=int
     )
 
-    plate_count = session.get("demo_plate_count", 0)
+
+    current_plates = session.get("demo_current_plates", [])
 
     if (
         plate_index is None
         or plate_index < 0
-        or plate_index >= plate_count
+        or plate_index >= len(current_plates)
     ):
         flash("Please select a valid plate.", "warning")
         return redirect(url_for("today_routes.today"))
 
-    logged = session.get("logged_plate_indices", [])
+   
+    # Check the actual plate contents, not just the option number.
+    selected_plate = current_plates[plate_index]
+    saved_plates = session.get("demo_logged_plates", [])
 
-    if plate_index in logged:
+    already_logged = any(
+        saved["items"] == selected_plate["items"]
+        and saved["totals"] == selected_plate["totals"]
+        for saved in saved_plates
+    )
+
+    if already_logged:
         flash("You've already logged this plate.", "warning")
+
     else:
+        saved_plates.append(selected_plate)
+        session["demo_logged_plates"] = saved_plates
+
+        # Keep the older index list for compatibility.
+        logged = session.get("logged_plate_indices", [])
         logged.append(plate_index)
         session["logged_plate_indices"] = logged
 
         flash("Plate added to your demo meal log!", "success")
+    
 
-    return redirect(url_for("today_routes.today"))
+    return redirect(
+        url_for(
+            "today_routes.today",
+            include_treat=1 if session.get("demo_include_treat") else 0
+        )
+    )
 

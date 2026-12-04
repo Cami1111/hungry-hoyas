@@ -344,3 +344,222 @@ def test_logout():
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
+
+
+
+
+def test_logged_plate_stays_saved():
+    """Check logged meals do not change with new recommendations."""
+    from unittest.mock import patch
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    original_plate = {
+        "items": [{
+            "name": "Original Chicken",
+            "station": "Grill",
+            "serving_size": "4 oz",
+            "calories": 440
+        }],
+        "totals": {
+            "calories": 440,
+            "protein_g": 30,
+            "carbs_g": 50,
+            "fat_g": 14
+        },
+        "score": 0.5,
+        "status": {
+            "label": "On track",
+            "color": "success"
+        }
+    }
+
+    new_plate = {
+        "items": [{
+            "name": "New Turkey",
+            "station": "Grill",
+            "serving_size": "4 oz",
+            "calories": 320
+        }],
+        "totals": {
+            "calories": 320,
+            "protein_g": 28,
+            "carbs_g": 25,
+            "fat_g": 10
+        },
+        "score": 0.6,
+        "status": {
+            "label": "Slightly off track",
+            "color": "warning"
+        }
+    }
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    # Display and log the original recommendation.
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[original_plate]
+    ):
+        assert client.get("/today").status_code == 200
+
+        response = client.post(
+            "/log", data={"plate_index": "0"}
+        )
+
+        assert response.status_code == 302
+
+    # Change the recommendations.
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[new_plate]
+    ):
+        response = client.get("/today")
+
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Logged Plate 1" in page
+    assert "Original Chicken" in page
+    assert "New Turkey" in page
+
+    # The original meal must still be saved.
+    with client.session_transaction() as user_session:
+        saved = user_session["demo_logged_plates"]
+
+        assert saved[0]["items"][0]["name"] == "Original Chicken"
+        assert saved[0]["totals"]["calories"] == 440
+
+
+
+
+def test_sweet_treat_logging():
+    """Check logged dessert plates survive recommendation changes."""
+    from unittest.mock import patch
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    chicken = {
+        "name": "Grilled Chicken",
+        "station": "Grill",
+        "serving_size": "4 oz",
+        "calories": 180
+    }
+
+    broccoli = {
+        "name": "Garlic Broccoli",
+        "station": "Vegetables",
+        "serving_size": "1 cup",
+        "calories": 60
+    }
+
+    dessert_plate = {
+        "items": [
+            chicken,
+            broccoli,
+            {
+                "name": "Boston Cream Parfait",
+                "station": "Sweets",
+                "serving_size": "1 each",
+                "calories": 190
+            }
+        ],
+        "totals": {
+            "calories": 430,
+            "protein_g": 40,
+            "carbs_g": 36,
+            "fat_g": 13
+        },
+        "score": 0.5,
+        "status": {
+            "label": "On track",
+            "color": "success"
+        }
+    }
+
+    plain_plate = {
+        "items": [
+            chicken,
+            broccoli,
+            {
+                "name": "Brown Rice",
+                "station": "Sides",
+                "serving_size": "1 cup",
+                "calories": 200
+            }
+        ],
+        "totals": {
+            "calories": 440,
+            "protein_g": 41,
+            "carbs_g": 55,
+            "fat_g": 7
+        },
+        "score": 0.6,
+        "status": {
+            "label": "Slightly off track",
+            "color": "warning"
+        }
+    }
+
+    def fake_recommendations(**kwargs):
+        """Return different demo plates for each treat mode."""
+        if kwargs["include_treat"]:
+            return [dessert_plate]
+        return [plain_plate]
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        side_effect=fake_recommendations
+    ):
+        # Turn Sweet Treat ON and log the dessert plate.
+        response = client.get("/today?include_treat=1")
+        assert response.status_code == 200
+
+        response = client.post(
+            "/log",
+            data={"plate_index": "0"},
+            follow_redirects=True
+        )
+
+        assert response.status_code == 200
+        assert b"Logged Plate 1" in response.data
+
+        # Turn Sweet Treat OFF.
+        response = client.get("/today")
+        page = response.get_data(as_text=True)
+
+        assert "Boston Cream Parfait" in page
+        assert "Brown Rice" in page
+
+        # The new Option 1 is different and can also be logged.
+        response = client.post(
+            "/log",
+            data={"plate_index": "0"},
+            follow_redirects=True
+        )
+
+        assert b"Logged Plate 2" in response.data
+
+    # Both original meal snapshots must remain saved.
+    with client.session_transaction() as user_session:
+        saved = user_session["demo_logged_plates"]
+
+        assert len(saved) == 2
+        assert saved[0]["items"][-1]["name"] == "Boston Cream Parfait"
+        assert saved[1]["items"][-1]["name"] == "Brown Rice"
