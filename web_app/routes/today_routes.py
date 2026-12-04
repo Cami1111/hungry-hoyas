@@ -90,6 +90,17 @@ def today():
     ]
 
 
+    # Calculate nutrition totals from logged demo plates.
+    macros = ["calories", "protein_g", "carbs_g", "fat_g"]
+
+    logged_totals = {
+        macro: sum(
+            plate["totals"][macro] for plate in logged_plates
+        )
+        for macro in macros
+    }
+
+
     return render_template(
         "today.html",
         username=username,
@@ -97,7 +108,10 @@ def today():
         sample_menu_count=len(lunch_items),
         sample_target=target,
         plates=plates,
-        logged_plates=logged_plates
+        logged_plates=logged_plates,
+        logged_totals=logged_totals,
+        daily_goals=goals
+
 
     )
 

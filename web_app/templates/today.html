@@ -24,6 +24,58 @@
 
             <h2>Today So Far</h2>
 
+<!-- Demo daily nutrition progress -->
+<h3 class="h6 fw-bold mt-4 mb-3">
+    Your Daily Progress
+</h3>
+
+{% for macro, label, unit in [
+    ("calories", "Calories", "cal"),
+    ("protein_g", "Protein", "g"),
+    ("carbs_g", "Carbs", "g"),
+    ("fat_g", "Fat", "g")
+] %}
+
+    {% set total = logged_totals[macro] %}
+    {% set goal = daily_goals[macro] %}
+    {% set percent = (total / goal * 100) if goal > 0 else 0 %}
+    {% set bar_width = [percent, 100] | min %}
+
+    <div class="mb-3">
+
+        <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold">{{ label }}</span>
+
+            <span class="small text-muted">
+                {{ total|round|int }} {{ unit }} /
+                {{ goal|round|int }} {{ unit }}
+            </span>
+        </div>
+
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar"
+                 role="progressbar"
+                 aria-label="{{ label }} progress"
+                 aria-valuenow="{{ bar_width|round|int }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 style="width: {{ bar_width }}%;">
+            </div>
+        </div>
+
+        <p class="small text-muted mt-1">
+            {{ percent|round|int }}% of daily goal
+        </p>
+
+    </div>
+
+{% endfor %}
+
+<p class="small text-muted mt-3">
+    Demo progress based only on plates logged in this session.
+</p>
+
+
             
 {% if logged_plates %}
 

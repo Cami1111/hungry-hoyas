@@ -253,3 +253,57 @@ def test_demo_meal_logging():
 
     assert b"already logged this plate" in response.data
 
+
+
+def test_demo_daily_progress():
+    """Check daily progress from a logged demo plate."""
+    from unittest.mock import patch
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    sample_plate = {
+        "items": [{
+            "name": "Sample Chicken",
+            "station": "Grill",
+            "serving_size": "4 oz",
+            "calories": 440
+        }],
+        "totals": {
+            "calories": 440,
+            "protein_g": 30,
+            "carbs_g": 50,
+            "fat_g": 14
+        },
+        "score": 0.5,
+        "status": {
+            "label": "On track",
+            "color": "success"
+        }
+    }
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+        user_session["logged_plate_indices"] = [0]
+
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[sample_plate]
+    ):
+        response = client.get("/today")
+
+    page = " ".join(response.get_data(as_text=True).split())
+
+    assert response.status_code == 200
+    assert "Logged Plate 1" in page
+    assert "440 cal / 2200 cal" in page
+    assert "30 g / 150 g" in page
+    assert "50 g / 250 g" in page
+    assert "14 g / 70 g" in page
+    assert page.count("20% of daily goal") == 4
+
