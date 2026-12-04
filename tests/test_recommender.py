@@ -7,9 +7,13 @@ import pandas as pd
 from app.recommender import (
     classify_food_group,
     filter_menu,
+    find_swap,
     meal_target,
     plate_status,
+    recommend_plates,
 )
+
+
 
 
 def test_meal_target():
@@ -176,3 +180,245 @@ def test_plate_status():
 
         assert result["label"] == label
         assert result["color"] == color
+
+
+
+def test_recommend_plates():
+    """Check that recommended plates are balanced."""
+
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "101",
+            "name": "Grilled Chicken Breast",
+            "station": "Grill",
+            "serving_size": "4 oz",
+            "calories": 180,
+            "protein_g": 35,
+            "carbs_g": 0,
+            "fat_g": 4
+        },
+        {
+            "recipe_id": "102",
+            "name": "Roasted Turkey",
+            "station": "Comfort",
+            "serving_size": "4 oz",
+            "calories": 170,
+            "protein_g": 30,
+            "carbs_g": 0,
+            "fat_g": 5
+        },
+        {
+            "recipe_id": "103",
+            "name": "Garlic Broccoli",
+            "station": "Veggies",
+            "serving_size": "1 cup",
+            "calories": 60,
+            "protein_g": 2,
+            "carbs_g": 10,
+            "fat_g": 1
+        },
+        {
+            "recipe_id": "104",
+            "name": "Steamed Spinach",
+            "station": "Veggies",
+            "serving_size": "1 cup",
+            "calories": 50,
+            "protein_g": 3,
+            "carbs_g": 7,
+            "fat_g": 1
+        },
+        {
+            "recipe_id": "105",
+            "name": "Brown Rice",
+            "station": "Sides",
+            "serving_size": "1 cup",
+            "calories": 200,
+            "protein_g": 4,
+            "carbs_g": 45,
+            "fat_g": 2
+        },
+        {
+            "recipe_id": "106",
+            "name": "Fresh Apple",
+            "station": "Fruit",
+            "serving_size": "1 each",
+            "calories": 95,
+            "protein_g": 0,
+            "carbs_g": 25,
+            "fat_g": 0
+        }
+    ])
+
+    target = {
+        "calories": 600,
+        "protein_g": 50,
+        "carbs_g": 70,
+        "fat_g": 20
+    }
+
+    plates = recommend_plates(menu, target, n=3)
+
+    assert 1 <= len(plates) <= 3
+
+    for plate in plates:
+        items = plate["items"]
+        groups = [item["food_group"] for item in items]
+
+        assert 3 <= len(items) <= 4
+        assert groups.count("protein") == 1
+        assert groups.count("carb") <= 1
+        assert "veggie" in groups
+
+        assert "totals" in plate
+        assert "score" in plate
+        assert "status" in plate
+
+
+
+def test_find_swap():
+    """Check that food swaps use the same food group."""
+
+    original = {
+        "name": "Grilled Chicken Breast",
+        "food_group": "protein",
+        "calories": 180,
+        "protein_g": 35,
+        "carbs_g": 0,
+        "fat_g": 4
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "name": "Roasted Turkey",
+            "calories": 170,
+            "protein_g": 30,
+            "carbs_g": 0,
+            "fat_g": 5
+        },
+        {
+            "name": "Grilled Salmon",
+            "calories": 220,
+            "protein_g": 35,
+            "carbs_g": 0,
+            "fat_g": 12
+        },
+        {
+            "name": "Steamed Broccoli",
+            "calories": 60,
+            "protein_g": 2,
+            "carbs_g": 10,
+            "fat_g": 1
+        }
+    ])
+
+    swap = find_swap(original, alternatives, [])
+
+    assert swap is not None
+    assert swap["name"] == "Roasted Turkey"
+    assert swap["food_group"] == "protein"
+
+    swap_without_turkey = find_swap(
+        original, alternatives, ["Roasted Turkey"]
+    )
+
+    assert swap_without_turkey["name"] == "Grilled Salmon"
+
+    no_swap = find_swap(
+        original,
+        alternatives,
+        ["Roasted Turkey", "Grilled Salmon"]
+    )
+
+    assert no_swap is None
+
+
+
+def test_recommend_plates_with_treat():
+    """Check that sweet treats are included in plate recommendations."""
+
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "201",
+            "name": "Grilled Chicken Breast",
+            "station": "Grill",
+            "serving_size": "4 oz",
+            "calories": 180,
+            "protein_g": 35,
+            "carbs_g": 0,
+            "fat_g": 4
+        },
+        {
+            "recipe_id": "202",
+            "name": "Steamed Broccoli",
+            "station": "Vegetables",
+            "serving_size": "1 cup",
+            "calories": 60,
+            "protein_g": 2,
+            "carbs_g": 10,
+            "fat_g": 1
+        },
+        {
+            "recipe_id": "203",
+            "name": "Brown Rice",
+            "station": "Sides",
+            "serving_size": "1 cup",
+            "calories": 200,
+            "protein_g": 4,
+            "carbs_g": 45,
+            "fat_g": 2
+        },
+        {
+            "recipe_id": "204",
+            "name": "Chocolate Cookie",
+            "station": "Sweets",
+            "serving_size": "1 each",
+            "calories": 180,
+            "protein_g": 3,
+            "carbs_g": 26,
+            "fat_g": 8
+        }
+    ])
+
+    target = {
+        "calories": 600,
+        "protein_g": 50,
+        "carbs_g": 80,
+        "fat_g": 20
+    }
+
+    plates = recommend_plates(
+        menu, target, n=3, include_treat=True
+    )
+
+    assert len(plates) >= 1
+
+    for plate in plates:
+        items = plate["items"]
+
+        assert 3 <= len(items) <= 4
+
+        sweets = [
+            item for item in items
+            if item["station"].lower() == "sweets"
+        ]
+
+        assert len(sweets) == 1
+
+        for macro in [
+            "calories", "protein_g", "carbs_g", "fat_g"
+        ]:
+            assert plate["totals"][macro] == sum(
+                item[macro] for item in items
+            )
+
+    plain_plates = recommend_plates(
+        menu, target, n=3, include_treat=False
+    )
+
+    assert len(plain_plates) >= 1
+
+    for plate in plain_plates:
+        assert all(
+            item["station"].lower() != "sweets"
+            for item in plate["items"]
+        )
