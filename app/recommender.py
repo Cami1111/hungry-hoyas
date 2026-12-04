@@ -20,7 +20,7 @@ def meal_target(goals, eaten, meals_left):
 
 
 
-# came from ChatGPT: pandas filtering and exact dietary label matching.
+#  pandas filtering and exact dietary label matching.
 def filter_menu(menu_df, meal, diet, avoid):
     """Filter menu items by meal, diet, and avoided foods."""
 
@@ -81,7 +81,7 @@ def filter_menu(menu_df, meal, diet, avoid):
 
 
 
-# came from ChatGPT: regex for whole-word food matching.
+#regex for whole-word food matching.
 def classify_food_group(row):
     """Classify a menu item as protein, veggie, fruit, carb, or other."""
 

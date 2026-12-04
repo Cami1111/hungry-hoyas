@@ -24,10 +24,52 @@
 
             <h2>Today So Far</h2>
 
-            <p class="text-muted">
-                Your logged meals and daily nutrition
-                progress will appear here.
-            </p>
+            
+{% if logged_plates %}
+
+    <p class="small text-muted">
+        Your demo meal log (not permanently saved).
+    </p>
+
+    {% for plate in logged_plates %}
+
+    <div class="border-top pt-3 mt-3">
+
+        <h3 class="h6 fw-bold">
+            Logged Plate {{ loop.index }}
+        </h3>
+
+        {% for item in plate['items'] %}
+        <p class="small mb-1">
+            {{ item['name'] }}
+        </p>
+        {% endfor %}
+
+        <p class="fw-semibold mt-3 mb-1">
+            {{ plate['totals']['calories']|round|int }}
+            calories
+        </p>
+
+        <p class="small text-muted">
+            {{ plate['totals']['protein_g']|round|int }}g protein |
+            {{ plate['totals']['carbs_g']|round|int }}g carbs |
+            {{ plate['totals']['fat_g']|round|int }}g fat
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p class="text-muted">
+        No meals logged yet.
+        Choose a recommended plate and click
+        "I'm eating this" to get started.
+    </p>
+
+{% endif %}
+
 
         </div>
     </div>
@@ -154,6 +196,23 @@
                         <div class="small text-muted">Fat</div>
                     </div>
                 </div>
+
+<!-- Log the selected plate -->
+<form action="{{ url_for('today_routes.log_plate') }}"
+      method="POST"
+      class="mt-4">
+
+    <input type="hidden"
+           name="plate_index"
+           value="{{ loop.index0 }}">
+
+    <button type="submit"
+            class="btn btn-primary w-100">
+        I'm eating this
+    </button>
+
+</form>
+
 
             </div>
         </div>

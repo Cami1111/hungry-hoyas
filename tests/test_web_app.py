@@ -16,7 +16,7 @@ def test_homepage_loads():
     assert b"HungryHoyas" in response.data
 
 
-# came from ChatGPT: using pytest.raises to check missing configuration.
+#using pytest.raises to check missing configuration.
 def test_secret_key_is_required():
     """Check that the app requires a configured secret key."""
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
@@ -206,3 +206,50 @@ def test_demo_login():
 
     with client.session_transaction() as user_session:
         assert user_session["username"] == "teststudent"
+
+
+
+def test_demo_meal_logging():
+    """Check that a demo plate can be logged only once."""
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    # Simulate a signed-in student.
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    # Load recommendations before selecting a plate.
+    response = client.get("/today")
+    assert response.status_code == 200
+    assert b"Option 1" in response.data
+
+    # Log the first recommended plate.
+    response = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"Plate added to your demo meal log!" in response.data
+    assert b"Logged Plate 1" in response.data
+
+    # Check that the selection was stored in the session.
+    with client.session_transaction() as user_session:
+        assert user_session["logged_plate_indices"] == [0]
+
+    # Logging the same plate again should show a warning.
+    response = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True
+    )
+
+    assert b"already logged this plate" in response.data
+
