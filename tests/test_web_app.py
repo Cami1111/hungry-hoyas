@@ -307,3 +307,40 @@ def test_demo_daily_progress():
     assert "14 g / 70 g" in page
     assert page.count("20% of daily goal") == 4
 
+
+
+def test_logout():
+    """Check that logout clears the student's demo session."""
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    # Simulate a student with a logged meal.
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+        user_session["logged_plate_indices"] = [0]
+
+    # Log out and return to the homepage.
+    response = client.get(
+        "/logout",
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"You have signed out." in response.data
+
+    # Confirm the demo session was cleared.
+    with client.session_transaction() as user_session:
+        assert "username" not in user_session
+        assert "logged_plate_indices" not in user_session
+
+    # The Today page should now require login again.
+    response = client.get("/today")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")

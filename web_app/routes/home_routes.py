@@ -51,3 +51,18 @@ def login():
 
     return redirect(url_for("today_routes.today"))
 
+
+
+
+@home_routes.route("/logout", methods=["GET"])
+def logout():
+    """Clear the demo session and return to the homepage."""
+
+    session.clear()
+
+    flash("You have signed out.", "info")
+
+    return redirect(url_for("home_routes.home"))
+
+
+

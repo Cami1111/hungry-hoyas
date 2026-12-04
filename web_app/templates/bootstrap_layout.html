@@ -35,6 +35,14 @@
             <a class="navbar-brand fw-bold" href="/">
                 HungryHoyas
             </a>
+
+{% if session.get("username") %}
+    <a href="{{ url_for('home_routes.logout') }}"
+       class="btn btn-outline-light btn-sm">
+        Log Out
+    </a>
+{% endif %}
+
         </div>
     </nav>
 
