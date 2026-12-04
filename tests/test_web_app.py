@@ -70,3 +70,139 @@ def test_profile_submission():
     assert response.status_code == 200
     assert b"Form received!" in response.data
 
+
+
+def test_today_page():
+    """Check that the Today page requires a signed-in user."""
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    # Visitors without a session return to the homepage.
+    response = client.get("/today")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+    # Simulate a signed-in student.
+    with client.session_transaction() as session:
+        session["username"] = "teststudent"
+
+    response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"Your Today Dashboard" in response.data
+    assert b"Welcome back, teststudent!" in response.data
+
+
+
+def test_today_recommendation_cards():
+    """Check recommendation cards and the empty-results message."""
+    from unittest.mock import patch
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["username"] = "teststudent"
+
+    sample_plate = {
+        "items": [
+            {
+                "name": "Grilled Chicken Breast",
+                "station": "Grill",
+                "serving_size": "4 oz",
+                "calories": 180
+            },
+            {
+                "name": "Garlic Broccoli",
+                "station": "Vegetables",
+                "serving_size": "1 cup",
+                "calories": 60
+            },
+            {
+                "name": "Brown Rice",
+                "station": "Sides",
+                "serving_size": "1 cup",
+                "calories": 200
+            }
+        ],
+        "totals": {
+            "calories": 440,
+            "protein_g": 41,
+            "carbs_g": 55,
+            "fat_g": 7
+        },
+        "score": 1.25,
+        "status": {
+            "label": "Off track",
+            "color": "danger"
+        }
+    }
+
+    # Check that a recommendation card appears.
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[sample_plate]
+    ):
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"Option 1" in response.data
+    assert b"Grilled Chicken Breast" in response.data
+    assert b"Plate Totals" in response.data
+    assert b"Off track" in response.data
+
+    # Check the message when no balanced plates are available.
+    with patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[]
+    ):
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"No balanced plates match the sample Lunch menu" in response.data
+
+
+
+def test_demo_login():
+    """Check valid and invalid demo usernames."""
+    from web_app import create_app
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    # An unknown username should be rejected.
+    response = client.post(
+        "/login",
+        data={"username": "unknown"},
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"Demo mode: please enter teststudent." in response.data
+
+    # The correct demo username should create a session.
+    response = client.post(
+        "/login",
+        data={"username": "teststudent"}
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/today")
+
+    with client.session_transaction() as user_session:
+        assert user_session["username"] == "teststudent"

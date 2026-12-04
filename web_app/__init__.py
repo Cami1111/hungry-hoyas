@@ -23,8 +23,11 @@ def create_app(test_config=None):
     
     from web_app.routes.home_routes import home_routes
     from web_app.routes.profile_routes import profile_routes
+    from web_app.routes.today_routes import today_routes
+
 
     app.register_blueprint(home_routes)
     app.register_blueprint(profile_routes)
+    app.register_blueprint(today_routes)
 
     return app
