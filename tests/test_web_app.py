@@ -43,13 +43,19 @@ def test_mission_page():
 
 
 
-def test_profile_submission():
-    """Check that the profile form accepts a submission."""
-    from web_app import create_app
+
+def test_profile_submission(tmp_path):
+    """Check that a student profile saves to SQLite."""
+    from app.db import get_user, init_db
+
+    # Use a separate test database.
+    db_path = str(tmp_path / "hungry_hoyas_test.db")
+    init_db(db_path)
 
     app = create_app({
         "TESTING": True,
-        "SECRET_KEY": "test"
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
     })
 
     client = app.test_client()
@@ -62,13 +68,145 @@ def test_profile_submission():
             "calories": "2200",
             "protein_g": "150",
             "carbs_g": "250",
-            "fat_g": "70"
-        },
+            "fat_g": "70",
+            "diet": "vegan",
+            "avoid": ["milk", "egg"]
+        }
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/today")
+
+    saved = get_user("teststudent", db_path=db_path)
+
+    assert saved is not None
+    assert saved["goals"] == {
+        "calories": 2200,
+        "protein_g": 150,
+        "carbs_g": 250,
+        "fat_g": 70
+    }
+    assert saved["diet"] == "vegan"
+    assert saved["avoid"] == ["milk", "egg"]
+
+    with client.session_transaction() as user_session:
+        assert user_session["username"] == "teststudent"
+
+
+
+def test_profile_calculated_goals(tmp_path):
+    """Check that calculated nutrition goals save to SQLite."""
+    from app.db import get_user, init_db
+    from app.macros import calculate_goals
+    from web_app import create_app
+
+    db_path = str(tmp_path / "calculated_profile.db")
+    init_db(db_path)
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    response = client.post(
+        "/profile",
+        data={
+            "username": "calculatedstudent",
+            "goal_mode": "calculate",
+            "age": "20",
+            "sex": "female",
+            "height_in": "65",
+            "weight_lb": "140",
+            "activity": "moderate",
+            "goal": "maintain",
+            "diet": "vegetarian",
+            "avoid": ["soy", "sesame"]
+        }
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/today")
+
+    saved = get_user("calculatedstudent", db_path=db_path)
+
+    expected_goals = calculate_goals(
+        age=20,
+        sex="female",
+        height_in=65,
+        weight_lb=140,
+        activity="moderate",
+        goal="maintain"
+    )
+
+    assert saved is not None
+    assert saved["goals"] == expected_goals
+    assert saved["diet"] == "vegetarian"
+    assert saved["avoid"] == ["soy", "sesame"]
+    assert saved["profile"]["goal_mode"] == "calculate"
+
+    with client.session_transaction() as user_session:
+        assert user_session["username"] == "calculatedstudent"
+
+
+
+def test_profile_duplicate_username(tmp_path):
+    """Check that duplicate usernames are rejected."""
+    from app.db import get_user, init_db
+    from web_app import create_app
+
+    db_path = str(tmp_path / "duplicate_profiles.db")
+    init_db(db_path)
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    profile_data = {
+        "username": "sameuser",
+        "goal_mode": "manual",
+        "calories": "2200",
+        "protein_g": "150",
+        "carbs_g": "250",
+        "fat_g": "70",
+        "diet": "vegan",
+        "avoid": ["milk"]
+    }
+
+    # First registration should succeed.
+    response = client.post("/profile", data=profile_data)
+    assert response.status_code == 302
+
+    # A different student tries to use the same username.
+    other_client = app.test_client()
+
+    duplicate_data = {
+        **profile_data,
+        "calories": "1900"
+    }
+
+    response = other_client.post(
+        "/profile",
+        data=duplicate_data,
         follow_redirects=True
     )
 
     assert response.status_code == 200
-    assert b"Form received!" in response.data
+    assert b"This username already exists" in response.data
+
+    # Original profile must remain unchanged.
+    saved = get_user("sameuser", db_path=db_path)
+    assert saved["goals"]["calories"] == 2200
+
+    # The second student should not be signed in.
+    with other_client.session_transaction() as user_session:
+        assert "username" not in user_session
 
 
 
@@ -174,18 +312,40 @@ def test_today_recommendation_cards():
 
 
 
-def test_demo_login():
-    """Check valid and invalid demo usernames."""
-    from web_app import create_app
+
+def test_login_existing_student(tmp_path):
+    """Check that existing students can log in using SQLite."""
+    from app.db import create_user, init_db
+
+    # Keep test students out of the real database.
+    db_path = str(tmp_path / "login_test.db")
+    init_db(db_path)
+
+    goals = {
+        "calories": 2200,
+        "protein_g": 150,
+        "carbs_g": 250,
+        "fat_g": 70
+    }
+
+    # Create a student in the test database.
+    create_user(
+        "teststudent",
+        goals,
+        "",
+        [],
+        db_path=db_path
+    )
 
     app = create_app({
         "TESTING": True,
-        "SECRET_KEY": "test"
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
     })
 
     client = app.test_client()
 
-    # An unknown username should be rejected.
+    # Unknown usernames should be rejected.
     response = client.post(
         "/login",
         data={"username": "unknown"},
@@ -193,9 +353,9 @@ def test_demo_login():
     )
 
     assert response.status_code == 200
-    assert b"Demo mode: please enter teststudent." in response.data
+    assert b"Username not found" in response.data
 
-    # The correct demo username should create a session.
+    # Existing students should be able to sign in.
     response = client.post(
         "/login",
         data={"username": "teststudent"}

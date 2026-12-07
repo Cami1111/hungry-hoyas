@@ -3,6 +3,7 @@
 
 
 from flask import (
+    current_app,
     Blueprint,
     flash,
     redirect,
@@ -11,6 +12,7 @@ from flask import (
     session,
     url_for,
 )
+from app.db import get_user
 
 home_routes = Blueprint("home_routes", __name__)
 
@@ -29,27 +31,33 @@ def mission():
 
 
 
+
 @home_routes.route("/login", methods=["POST"])
 def login():
-    """Start a temporary demo session for HungryHoyas."""
+    """Sign in a student whose username exists in SQLite."""
 
     username = request.form.get("username", "").strip()
 
-    if username != "teststudent":
+    # came from ChatGPT: configurable database for isolated tests.
+    db_path = current_app.config.get(
+        "DATABASE_PATH", "data/hungry_hoyas.db"
+    )
+
+    if not username or get_user(username, db_path=db_path) is None:
         flash(
-            "Demo mode: please enter teststudent.",
+            "Username not found. Please set up your profile.",
             "warning"
         )
         return redirect(url_for("home_routes.home"))
 
+    # Clear any previous student's demo session data.
+    session.clear()
     session["username"] = username
 
-    flash(
-        "Demo mode: your profile is not saved yet.",
-        "info"
-    )
+    flash("Welcome back!", "success")
 
     return redirect(url_for("today_routes.today"))
+
 
 
 
