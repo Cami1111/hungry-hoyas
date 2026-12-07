@@ -1,14 +1,29 @@
 """Reads The Table at Leo's menu and nutrition facts from hoyaeats.com."""
 
-import pandas as pd
-from bs4 import BeautifulSoup
 import re  # came from Claude: regular expressions (the re module) are not in the course notes
+import time
+
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+import os
+from datetime import date, datetime
 
 
 MENU_COLUMNS = ["recipe_id", "name", "meal_period", "meal_hours", "station",
                 "dietary", "allergens", "serving_size",
                 "calories", "protein_g", "carbs_g", "fat_g"]
 
+MENU_URL = "https://www.hoyaeats.com/locations/fresh-food-company/"
+RECIPE_URL = "https://www.hoyaeats.com/wp-content/themes/nmc_dining/ajax-content/recipe.php"
+
+# came from Claude: custom request headers are not in the course notes
+HEADERS = {
+    "User-Agent": "Mozilla/5.0",
+    "X-Requested-With": "XMLHttpRequest",  # the same kind of request the menu page makes
+    "Referer": MENU_URL,
+}
 def parse_menu_html(html):
     """Turns a hoyaeats menu page into a DataFrame of menu items (nutrition columns left empty)."""
     soup = BeautifulSoup(html, "html.parser")
@@ -78,9 +93,64 @@ def parse_nutrition(data):
 
     return nutrition
 
+def fetch_menu_html(date_str):
+    """Downloads the menu page for a date like '2026-11-30' and returns its HTML text."""
+    response = requests.get(MENU_URL, params={"date": date_str}, headers=HEADERS, timeout=15)
+    return response.text
 
-def get_menu(date_str):
+
+def fetch_nutrition(recipe_id):
+    """Downloads one recipe's nutrition label and returns parse_nutrition's dict (or None)."""
+    response = requests.get(RECIPE_URL, params={"recipe": recipe_id, "hide_allergens": 0},
+                            headers=HEADERS, timeout=15)
+    return parse_nutrition(response.json())
+
+
+def add_nutrition(menu):
+    """Looks up each unique recipe once and fills in serving size and macros on every row."""
+    nutrition_rows = []
+    for recipe_id in menu["recipe_id"].unique():
+        try:
+            nutrition = fetch_nutrition(recipe_id)
+        except Exception:
+            nutrition = None
+        if nutrition:
+            nutrition["recipe_id"] = recipe_id
+            nutrition_rows.append(nutrition)
+        time.sleep(0.3)  # be polite to the server
+
+    nutrition_df = pd.DataFrame(nutrition_rows, columns=["recipe_id", "serving_size", "calories",
+                                                         "protein_g", "carbs_g", "fat_g"])
+    menu = menu.drop(columns=["serving_size", "calories", "protein_g", "carbs_g", "fat_g"])
+    menu = menu.merge(nutrition_df, on="recipe_id", how="left")
+    return menu[MENU_COLUMNS]
+
+def cache_path(date_str, data_dir="data"):
+    """Where the menu for a date is saved, like data/menu_2026-11-30.csv."""
+    return os.path.join(data_dir, f"menu_{date_str}.csv")
+
+
+def saved_today(path):
+    """True if the file exists and was written today, so it is fresh enough to reuse."""
+    if not os.path.exists(path):
+        return False
+    return datetime.fromtimestamp(os.path.getmtime(path)).date() == date.today()
+
+
+def get_menu(date_str, data_dir="data"):
     """Returns the menu for a date like '2026-11-30' as a DataFrame with MENU_COLUMNS.
     Cached in data/menu_<date>.csv and refetched daily.
     Returns an empty DataFrame with the same columns if no menu is posted."""
-    pass
+    path = cache_path(date_str, data_dir)
+    if saved_today(path):
+        menu = pd.read_csv(path, dtype={"recipe_id": str})
+        menu[["dietary", "allergens"]] = menu[["dietary", "allergens"]].fillna("")
+        return menu
+
+    menu = parse_menu_html(fetch_menu_html(date_str))
+    if menu.empty:
+        return menu
+
+    menu = add_nutrition(menu)
+    menu.to_csv(path, index=False)
+    return menu

@@ -1,7 +1,8 @@
 import json
+import shutil
 
-from app.hoyaeats import parse_menu_html, MENU_COLUMNS
-from app.hoyaeats import parse_menu_html, parse_nutrition, MENU_COLUMNS
+from app import hoyaeats
+from app.hoyaeats import parse_menu_html, parse_nutrition, get_menu, MENU_COLUMNS
 
 FIXTURE = "tests/fixtures/menu_2026-11-30.html"
 
@@ -56,3 +57,23 @@ def test_parse_nutrition_scrambled_eggs():
 
 def test_parse_nutrition_failed_lookup():
     assert parse_nutrition({"success": False}) is None
+
+
+def test_get_menu_uses_todays_cache(tmp_path):
+    shutil.copy("tests/fixtures/menu_2026-11-30.csv", tmp_path / "menu_2026-11-30.csv")
+    menu = get_menu("2026-11-30", data_dir=tmp_path)
+    assert list(menu.columns) == MENU_COLUMNS
+    assert len(menu) == 301
+    eggs = menu.iloc[0]
+    assert eggs["recipe_id"] == "6774"
+    assert eggs["calories"] == 200
+    assert eggs["dietary"] == "vegetarian, made_without_gluten, halal"
+
+
+# came from Claude: pytest's tmp_path and monkeypatch fixtures are not in the course notes
+def test_get_menu_no_menu_posted(tmp_path, monkeypatch):
+    monkeypatch.setattr(hoyaeats, "fetch_menu_html", lambda date_str: "<html></html>")
+    menu = get_menu("2026-12-25", data_dir=tmp_path)
+    assert menu.empty
+    assert list(menu.columns) == MENU_COLUMNS
+    assert not (tmp_path / "menu_2026-12-25.csv").exists()
