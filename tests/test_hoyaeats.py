@@ -77,3 +77,39 @@ def test_get_menu_no_menu_posted(tmp_path, monkeypatch):
     assert menu.empty
     assert list(menu.columns) == MENU_COLUMNS
     assert not (tmp_path / "menu_2026-12-25.csv").exists()
+
+def fake_nutrition(recipe_id):
+    return {"serving_size": "1 each", "calories": 100.0, "protein_g": 5.0,
+            "carbs_g": 10.0, "fat_g": 2.0}
+
+
+def test_add_nutrition_retries_failed_lookups(monkeypatch):
+    calls = {}
+
+    def flaky_fetch(recipe_id):
+        # every recipe fails on its first try, like the site refusing a quick request
+        calls[recipe_id] = calls.get(recipe_id, 0) + 1
+        if calls[recipe_id] == 1:
+            raise ValueError("refused")
+        return fake_nutrition(recipe_id)
+
+    monkeypatch.setattr(hoyaeats, "fetch_nutrition", flaky_fetch)
+    monkeypatch.setattr(hoyaeats.time, "sleep", lambda seconds: None)
+    menu = hoyaeats.add_nutrition(load_fixture_menu())
+    assert menu["calories"].notna().all()
+    assert (menu["serving_size"] == "1 each").all()
+
+
+def test_get_menu_fills_gaps_in_todays_cache(tmp_path, monkeypatch):
+    shutil.copy("tests/fixtures/menu_2026-11-30.csv", tmp_path / "menu_2026-11-30.csv")
+    cached = get_menu("2026-11-30", data_dir=tmp_path)
+    cached.loc[cached["meal_period"] == "Dinner", ["serving_size", "calories", "protein_g", "carbs_g", "fat_g"]] = None
+    cached.to_csv(tmp_path / "menu_2026-11-30.csv", index=False)
+
+    monkeypatch.setattr(hoyaeats, "fetch_nutrition", fake_nutrition)
+    monkeypatch.setattr(hoyaeats.time, "sleep", lambda seconds: None)
+    menu = get_menu("2026-11-30", data_dir=tmp_path)
+    assert menu["calories"].notna().all()
+
+    saved_again = get_menu("2026-11-30", data_dir=tmp_path)
+    assert saved_again["calories"].notna().all()
