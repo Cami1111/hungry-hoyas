@@ -1100,3 +1100,54 @@ def test_meal_persists_after_logout(tmp_path):
     assert len(get_meals(
         "persistentstudent", date_str, db_path=db_path
     )) == 1
+
+
+
+def test_today_food_swap():
+    """Check swapping a food updates the plate and nutrition."""
+    from unittest.mock import patch
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    # Capture the original recommendation.
+    response = client.get("/today")
+    assert response.status_code == 200
+
+    with client.session_transaction() as user_session:
+        original = user_session["demo_current_plates"][0]
+        original_calories = original["totals"]["calories"]
+
+    def fake_swap(item, options_df, exclude_names):
+        """Return a replacement with 50 additional calories."""
+        replacement = dict(item)
+        replacement["name"] = "Test Swap Chicken"
+        replacement["calories"] = float(item["calories"]) + 50
+        return replacement
+
+    # Swap the first food in Option 1.
+    with patch(
+        "web_app.routes.today_routes.find_swap",
+        side_effect=fake_swap
+    ):
+        response = client.get(
+            "/today?swap_plate=0&swap_item=0"
+        )
+
+    assert response.status_code == 200
+    assert b"Food swapped successfully!" in response.data
+    assert b"Test Swap Chicken" in response.data
+
+    # Verify the updated plate is stored in the session.
+    with client.session_transaction() as user_session:
+        updated = user_session["demo_current_plates"][0]
+
+        assert updated["items"][0]["name"] == "Test Swap Chicken"
+        assert updated["totals"]["calories"] == original_calories + 50

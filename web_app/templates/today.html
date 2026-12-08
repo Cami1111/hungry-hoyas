@@ -221,6 +221,7 @@
 <div class="row g-4">
 
     {% for plate in plates %}
+    {% set plate_index = loop.index0 %}
 
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm rounded-4 h-100">
@@ -241,19 +242,27 @@
 
                 <hr>
 
-                {% for item in plate['items'] %}
+{% for item in plate['items'] %}
 
-                <div class="mb-3">
-                    <p class="fw-semibold mb-1">
-                        {{ item['name'] }}
-                    </p>
+<div class="mb-3">
+    <p class="fw-semibold mb-1">
+        {{ item['name'] }}
+    </p>
 
-                    <p class="small text-muted mb-0">
-                        {{ item['station'] }} |
-                        {{ item['serving_size'] }} |
-                        {{ item['calories']|round|int }} cal
-                    </p>
-                </div>
+    <p class="small text-muted mb-0">
+        {{ item['station'] }} |
+        {{ item['serving_size'] }} |
+        {{ item['calories']|round|int }} cal
+    </p>
+
+    <a href="{{ url_for('today_routes.today',
+        swap_plate=plate_index,
+        swap_item=loop.index0,
+        include_treat=1 if include_treat else 0) }}"
+       class="small text-decoration-none">
+        ↻ Swap this item
+    </a>
+</div>
 
                 {% endfor %}
 

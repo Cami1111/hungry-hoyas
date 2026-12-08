@@ -22,8 +22,13 @@ from flask import (
 from app.db import get_user, get_meals, log_meal
 from app.hoyaeats import get_menu
 from app.meal_times import current_meal, EASTERN
-from app.recommender import filter_menu, meal_target, recommend_plates
-
+from app.recommender import (
+    filter_menu,
+    meal_target,
+    recommend_plates,
+    find_swap,
+    plate_status,
+)
 today_routes = Blueprint("today_routes", __name__)
 
 
@@ -120,9 +125,55 @@ def today():
         plates = []
 
 
+    # swap an item in a recommended plate.
+    swap_plate = request.args.get("swap_plate", type=int)
+    swap_item = request.args.get("swap_item", type=int)
+
+    if (
+        swap_plate is not None
+        and swap_item is not None
+        and 0 <= swap_plate < len(plates)
+        and 0 <= swap_item < len(plates[swap_plate]["items"])
+    ):
+        plate = plates[swap_plate]
+        original = plate["items"][swap_item]
+
+        replacement = find_swap(
+            original,
+            lunch_items,
+            [item["name"] for item in plate["items"]]
+        )
+
+        if replacement is not None:
+            plate["items"][swap_item] = replacement
+
+            for macro in (
+                "calories", "protein_g", "carbs_g", "fat_g"
+            ):
+                plate["totals"][macro] = sum(
+                    item[macro] for item in plate["items"]
+                )
+
+            plate["status"] = plate_status(
+                plate["totals"], target
+            )
+
+            flash("Food swapped successfully!", "success")
+        else:
+            flash("No similar food is available.", "warning")
+
 
     # Remember how many demo plates can be selected.
     session["demo_plate_count"] = len(plates)
+
+    # Remember recipe IDs for food swaps.
+    session["demo_swap_item_ids"] = [
+        [
+            str(item.get("recipe_id", ""))
+            for item in plate["items"]
+        ]
+        for plate in plates
+    ]
 
 
 
