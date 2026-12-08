@@ -3,23 +3,54 @@
 
 {% block content %}
 
-<div class="text-center mb-5">
-    <h1 class="fw-bold">Set Up Your Profile</h1>
-    <p class="lead">
-        Tell us about yourself so we can recommend
-        meals that fit your goals.
+<!-- Profile heading matching approved UI drafts -->
+<div class="mb-4 mx-auto" style="max-width: 800px;">
+
+    <p class="text-uppercase fw-semibold mb-2"
+       style="font-size: 0.85rem;
+              letter-spacing: 0.1em;
+              color: #0f4b86;">
+        One-Time Setup
     </p>
+
+    <h1 class="display-5 fw-bold mb-2">
+        Set up your profile
+    </h1>
+
+    <p class="text-muted mb-0">
+        You only do this once. After that, HungryHoyas
+        knows the time, the meal and what you've
+        already eaten today.
+    </p>
+
 </div>
 
-<form action="/profile" method="POST">
+<form action="/profile" method="POST"
+      class="mx-auto"
+      style="max-width: 800px;">
 
     <!-- Card 1: About You -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h2>1. About You</h2>
-        <p class="text-muted">
-            Choose a username to save your preferences.
-            Do not use a real password.
+        <!-- Profile section heading matching UI draft -->
+<div class="d-flex align-items-start gap-3 mb-3">
+
+    <span class="d-flex align-items-center justify-content-center
+                 rounded-circle text-white fw-bold flex-shrink-0"
+          style="width: 34px;
+                 height: 34px;
+                 background-color: #0f4b86;">
+        1
+    </span>
+
+    <div>
+        <h2 class="h5 fw-bold mb-1">About you</h2>
+
+        <p class="small text-muted mb-0">
+            Pick a username so we can find your profile next time.
         </p>
+    </div>
+
+</div>
 
         <label class="form-label">Username</label>
         <input type="text" name="username"
@@ -29,26 +60,59 @@
 
     <!-- Card 2: Your Goals -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h2>2. Your Goals</h2>
-        <p class="text-muted">
-            Choose how you want to set your daily goals.
+        <!-- Profile section 2 matching UI draft -->
+<div class="d-flex align-items-start gap-3 mb-3">
+
+    <span class="d-flex align-items-center justify-content-center
+                 rounded-circle text-white fw-bold flex-shrink-0"
+          style="width: 34px;
+                 height: 34px;
+                 background-color: #0f4b86;">
+        2
+    </span>
+
+    <div>
+        <h2 class="h5 fw-bold mb-1">Your goals</h2>
+
+        <p class="small text-muted mb-0">
+            Set once. We split them across your meals each day.
         </p>
+    </div>
 
-        <div class="form-check mb-3">
-            <input class="form-check-input" type="radio"
-                   name="goal_mode" value="calculate" checked>
-            <label class="form-check-label">
-                Calculate my macros
-            </label>
-        </div>
+</div>
 
-        <div class="form-check">
-            <input class="form-check-input" type="radio"
-                   name="goal_mode" value="manual">
-            <label class="form-check-label">
-                I know my macros
-            </label>
-        </div>
+        <!-- macro selection tabs matching UI draft -->
+<div class="d-inline-flex gap-1 p-1 rounded-3 mb-3"
+     style="background-color: #eaf1f8;"
+     role="group"
+     aria-label="Choose how to set nutrition goals">
+
+    <input type="radio"
+           class="btn-check"
+           name="goal_mode"
+           id="goal-calculate"
+           value="calculate"
+           autocomplete="off"
+           checked>
+
+    <label class="btn btn-outline-primary border-0 fw-semibold"
+           for="goal-calculate">
+        Calculate my macros
+    </label>
+
+    <input type="radio"
+           class="btn-check"
+           name="goal_mode"
+           id="goal-manual"
+           value="manual"
+           autocomplete="off">
+
+    <label class="btn btn-outline-primary border-0 fw-semibold"
+           for="goal-manual">
+        I know my macros
+    </label>
+
+</div>
 
         
 <!-- Inputs for calculating nutrition goals -->
@@ -148,88 +212,143 @@
 
     <!-- Card 3: Preferences -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h2>3. Preferences</h2>
-        <p class="text-muted">
-            Tell us about your dietary preferences.
+        <!-- Profile section 3 matching UI draft -->
+<div class="d-flex align-items-start gap-3 mb-3">
+
+    <span class="d-flex align-items-center justify-content-center
+                 rounded-circle text-white fw-bold flex-shrink-0"
+          style="width: 34px;
+                 height: 34px;
+                 background-color: #0f4b86;">
+        3
+    </span>
+
+    <div>
+        <h2 class="h5 fw-bold mb-1">Preferences</h2>
+
+        <p class="small text-muted mb-0">
+            Set once. Every recommendation follows these.
         </p>
+    </div>
 
-        <label class="form-label">Diet</label>
-
-        <select name="diet" class="form-select mb-4">
-            <option value="">No dietary restriction</option>
-            <option value="vegetarian">Vegetarian</option>
-            <option value="vegan">Vegan</option>
-            <option value="halal">Halal</option>
-            <option value="made_without_gluten">
-                Made without gluten
-            </option>
-        </select>
-
-        <label class="form-label">Allergens and foods to avoid</label>
-
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox"
-                   name="avoid" value="milk">
-            <label class="form-check-label">Milk</label>
-        </div>
-
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox"
-                   name="avoid" value="egg">
-            <label class="form-check-label">Egg</label>
-        </div>
-
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox"
-                   name="avoid" value="wheat">
-            <label class="form-check-label">Wheat</label>
-        </div>
-
-
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="gluten">
-    <label class="form-check-label">Gluten</label>
 </div>
 
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="soy">
-    <label class="form-check-label">Soy</label>
+        
+<!-- Diet selection pills matching approved UI draft -->
+<label class="form-label fw-semibold d-block mb-2">
+    Diet
+</label>
+
+<div class="d-flex flex-wrap gap-2 mb-4"
+     role="radiogroup"
+     aria-label="Dietary preference">
+
+    <input type="radio" class="btn-check"
+           name="diet" id="diet-none"
+           value="" checked>
+    <label class="btn btn-outline-primary rounded-pill"
+           for="diet-none">No preference</label>
+
+    <input type="radio" class="btn-check"
+           name="diet" id="diet-vegetarian"
+           value="vegetarian">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="diet-vegetarian">Vegetarian</label>
+
+    <input type="radio" class="btn-check"
+           name="diet" id="diet-vegan"
+           value="vegan">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="diet-vegan">Vegan</label>
+
+    <input type="radio" class="btn-check"
+           name="diet" id="diet-halal"
+           value="halal">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="diet-halal">Halal</label>
+
+    <input type="radio" class="btn-check"
+           name="diet" id="diet-gluten"
+           value="made_without_gluten">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="diet-gluten">Made without gluten</label>
+
 </div>
 
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="sesame">
-    <label class="form-check-label">Sesame</label>
-</div>
 
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="fish">
-    <label class="form-check-label">Fish</label>
-</div>
+        
+<!-- Allergen selection pills matching UI draft -->
+<label class="form-label d-block mb-2">
+    Avoid (allergens)
+</label>
 
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="shellfish">
-    <label class="form-check-label">Shellfish</label>
-</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
 
-<div class="form-check">
-    <input class="form-check-input" type="checkbox"
-           name="avoid" value="pork">
-    <label class="form-check-label">Pork</label>
+    <input type="checkbox" class="btn-check"
+           id="avoid-milk" name="avoid" value="milk">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-milk">Milk</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-egg" name="avoid" value="egg">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-egg">Egg</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-wheat" name="avoid" value="wheat">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-wheat">Wheat</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-gluten" name="avoid" value="gluten">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-gluten">Gluten</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-soy" name="avoid" value="soy">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-soy">Soy</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-sesame" name="avoid" value="sesame">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-sesame">Sesame</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-fish" name="avoid" value="fish">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-fish">Fish</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-shellfish" name="avoid" value="shellfish">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-shellfish">Shellfish</label>
+
+    <input type="checkbox" class="btn-check"
+           id="avoid-pork" name="avoid" value="pork">
+    <label class="btn btn-outline-primary rounded-pill"
+           for="avoid-pork">Pork</label>
+
 </div>
 
 
        
     </div>
 
+    <!-- Profile action buttons matching approved UI draft -->
+<div class="d-flex justify-content-end gap-2 mt-4 mb-3">
+
+    <a href="{{ url_for('home_routes.home') }}"
+       class="btn btn-outline-secondary px-4 py-2">
+        Back
+    </a>
+
     <button type="submit"
-            class="btn btn-primary btn-lg w-100">
-        Save and Continue
+            class="btn btn-primary px-4 py-2">
+        Save my profile
     </button>
+
+</div>
 
 </form>
 
