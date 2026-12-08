@@ -3,75 +3,99 @@
 
 {% block content %}
 
+<!-- Homepage layout matching approved UI drafts -->
 <div class="row align-items-center g-5 py-4">
 
+    <!-- LEFT: Homepage introduction -->
     <div class="col-lg-7">
+
+        <p class="text-uppercase fw-semibold mb-3"
+           style="font-size: 0.85rem;
+                  letter-spacing: 0.12em;
+                  color: #0f4b86;">
+            The Table at Leo's
+        </p>
 
         <h1 class="display-4 fw-bold mb-4">
             Eat smarter in the dining hall.
         </h1>
 
         <p class="lead mb-4">
-            HungryHoyas helps Georgetown students build
-            balanced meals using the real menu at
-            The Table at Leo's.
+            Build the best plate from today's menu at Leo's,
+            matched to your calorie and macro goals.
         </p>
 
         <div class="mb-4">
-            <p>✓ Personalized calorie and macro goals</p>
-            <p>✓ Meal recommendations based on your preferences</p>
-            <p>✓ Track what you eat throughout the day</p>
+            <p>✓ See every meal and station on the menu</p>
+            <p>✓ Hit your macros without guessing</p>
+            <p>✓ Filter for vegetarian, halal and allergens</p>
         </div>
 
-        <a href="/profile" class="btn btn-primary btn-lg me-2">
+        <a href="/profile"
+           class="btn btn-primary btn-lg me-2">
             Get Started
         </a>
 
-        <a href="/mission" class="btn btn-outline-secondary btn-lg">
+        <a href="/mission"
+           class="btn btn-outline-secondary btn-lg">
             Our Mission
         </a>
 
     </div>
 
+    <!-- RIGHT: Logo and login card -->
     <div class="col-lg-5">
 
         <div class="card border-0 shadow-sm rounded-4 p-4">
 
             <div class="card-body text-center">
 
-                <h2 class="fw-bold mb-3">HungryHoyas</h2>
-
-                <p class="text-muted">
-                    Good food. Smarter choices.
-                </p>
+                <!-- Bulldog logo -->
+                <img
+                    src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
+                    alt="HungryHoyas bulldog logo"
+                    class="img-fluid d-block mx-auto mb-4"
+                    style="width: 235px;
+                           max-width: 100%;
+                           height: auto;"
+                >
 
                 <hr class="my-4">
 
                 <h5 class="fw-bold">Already set up?</h5>
 
-                <p class="small text-muted">
+                <p class="small text-muted mb-3">
                     Enter your username to continue.
                 </p>
 
+                <!-- came from ChatGPT: responsive login form -->
                 <form action="/login" method="POST">
 
-                    <input
-                        type="text"
-                        name="username"
-                        class="form-control mb-3"
-                        placeholder="Your username"
-                        required
-                    >
+                    <div class="d-flex flex-column flex-sm-row gap-2">
 
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-                        Continue
-                    </button>
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-control flex-grow-1"
+                            style="min-width: 0;"
+                            placeholder="Username"
+                            required
+                        >
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary px-4 flex-shrink-0">
+                            Continue
+                        </button>
+
+                    </div>
 
                 </form>
 
             </div>
+
         </div>
+
     </div>
 
 </div>
