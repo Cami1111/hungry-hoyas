@@ -58,9 +58,14 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="text-center py-4 text-muted">
-        <small>Built by Camille Espinos and Yanelvis Gomez.</small>
-        <p><small>Not affiliated with Georgetown Dining.</small></p>
-    </footer>
+    <!-- Show the shared footer on all pages except Our Mission -->
+{% if request.endpoint != 'home_routes.mission' %}
+
+<footer class="text-center py-4 text-muted">
+    <small>Built by Camille Espinos and Yanelvis Gomez.</small>
+    <p><small>Not affiliated with Georgetown Dining.</small></p>
+</footer>
+
+{% endif %}
 </body>
 </html>

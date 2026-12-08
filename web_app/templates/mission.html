@@ -3,62 +3,192 @@
 
 {% block content %}
 
-<div class="text-center py-4">
-    <h1 class="display-5 fw-bold">Our Mission</h1>
 
-    <p class="lead mt-3">
-        Making balanced eating easier for Georgetown students.
-    </p>
+<!-- Mission heading matching approved UI drafts -->
+<div class="row align-items-center g-4 py-4 mb-4">
+
+    <div class="col-md-auto text-center">
+        <img
+            src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
+            alt="HungryHoyas bulldog logo"
+            class="img-fluid"
+            style="width: 165px; height: auto;"
+        >
+    </div>
+
+    <div class="col-md">
+
+        <p class="text-uppercase fw-semibold mb-2"
+           style="font-size: 0.85rem;
+                  letter-spacing: 0.1em;
+                  color: #0f4b86;">
+            Our Mission
+        </p>
+
+        <h1 class="display-5 fw-bold mb-3">
+            Make eating well at Leo's easy
+        </h1>
+
+        <p class="lead text-muted mb-0">
+            HungryHoyas reads The Table's daily menu
+            and nutrition facts and builds plates
+            that fit your goals.
+        </p>
+
+    </div>
+
 </div>
 
+
+
+<!-- Three mission cards matching approved UI drafts -->
 <div class="row g-4 my-4">
 
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-4">
-            <h3>Eat Balanced</h3>
-            <p>
-                Build balanced plates using real
-                dining hall menu options.
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <h3 class="h5 fw-bold mb-3">
+                Healthy eating, simplified
+            </h3>
+            <p class="text-muted mb-0">
+                Every item at The Table already has nutrition
+                facts. We turn them into a plate you can
+                actually walk up and get.
             </p>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-4">
-            <h3>Make It Personal</h3>
-            <p>
-                Get recommendations based on your
-                calorie goals, diet, and allergies.
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <h3 class="h5 fw-bold mb-3">
+                Less decision fatigue, better choices
+            </h3>
+            <p class="text-muted mb-0">
+                No more adding up macros in line.
+                Pick your meal and we show three
+                balanced options.
             </p>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-4">
-            <h3>Stay on Track</h3>
-            <p>
-                Log your meals and see how they
-                contribute to your daily goals.
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <h3 class="h5 fw-bold mb-3">
+                Built for Hoyas, by Hoyas
+            </h3>
+            <p class="text-muted mb-0">
+                Made by Georgetown students who eat
+                at Leo's, for anyone with a goal,
+                a diet or an allergy.
             </p>
         </div>
     </div>
 
 </div>
 
-<div class="text-center my-5">
-    <h2>How It Works</h2>
-    <p>
-        Set your goals, explore recommended plates,
-        and log what you eat at The Table at Leo's.
+
+
+<!-- How it works: matching approved UI draft -->
+<div class="rounded-4 p-4 p-md-5 my-5"
+     style="background-color: #eaf1f8;">
+
+    <h2 class="h4 fw-bold mb-4">How it works</h2>
+
+    <div class="row g-4">
+
+        <!-- Step 1 -->
+        <div class="col-md-4">
+            <div class="d-flex align-items-start gap-3">
+                <span class="rounded-circle text-white fw-bold d-flex
+                             align-items-center justify-content-center flex-shrink-0"
+                      style="width: 36px; height: 36px;
+                             background-color: #0f4b86;">
+                    1
+                </span>
+
+                <div>
+                    <h3 class="h6 fw-bold mb-2">Tell us your goals</h3>
+                    <p class="text-muted mb-0">
+                        Enter your macros, or let us estimate
+                        them from your height, weight, activity
+                        and goal.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-md-4">
+            <div class="d-flex align-items-start gap-3">
+                <span class="rounded-circle text-white fw-bold d-flex
+                             align-items-center justify-content-center flex-shrink-0"
+                      style="width: 36px; height: 36px;
+                             background-color: #0f4b86;">
+                    2
+                </span>
+
+                <div>
+                    <h3 class="h6 fw-bold mb-2">Pick your meal</h3>
+                    <p class="text-muted mb-0">
+                        Explore the current meal at The Table,
+                        with your saved diet and allergens
+                        taken into account.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-4">
+            <div class="d-flex align-items-start gap-3">
+                <span class="rounded-circle text-white fw-bold d-flex
+                             align-items-center justify-content-center flex-shrink-0"
+                      style="width: 36px; height: 36px;
+                             background-color: #0f4b86;">
+                    3
+                </span>
+
+                <div>
+                    <h3 class="h6 fw-bold mb-2">Get 3 plates</h3>
+                    <p class="text-muted mb-0">
+                        We score balanced combinations
+                        on the menu and show up to three
+                        of the closest matches.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Mission credits and CTA matching approved UI draft -->
+<div class="text-center mt-4 mb-5">
+
+    <p class="small text-muted mb-2">
+        Built by Camille Espinos and Yanelvis Gomez.
+        Based on the HungryHoyas prototype from the
+        WeCode x MLH hackathon, co-built by
+        Camille Espinos and Jesse Najera.
     </p>
 
-    <a href="/" class="btn btn-primary mt-3">
-        Back to Home
+    <p class="small text-muted mb-4">
+    Menu and nutrition data from
+    <a href="https://www.hoyaeats.com/"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="text-decoration-underline">
+        Hoya Hospitality
+    </a>.
+    Not affiliated with Georgetown Dining.
+</p>
+
+    <a href="{{ url_for('today_routes.today') if session.get('username') else url_for('profile_routes.profile') }}"
+       class="btn btn-primary px-4 py-2">
+        Plan my meal
     </a>
+
 </div>
 
-<div class="text-center text-muted">
-    <p>Created by Camille Espinos and Yanelvis Gomez.</p>
-</div>
 
 {% endblock %}
