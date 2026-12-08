@@ -1151,3 +1151,47 @@ def test_today_food_swap():
 
         assert updated["items"][0]["name"] == "Test Swap Chicken"
         assert updated["totals"]["calories"] == original_calories + 50
+
+
+def test_multiple_food_swaps_persist():
+    """Check a second swap does not undo the first."""
+    from unittest.mock import patch
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    def fake_swap(item, options_df, exclude_names):
+        """Return a predictable replacement."""
+        replacement = dict(item)
+        replacement["name"] = "Swapped " + item["name"]
+        return replacement
+
+    with patch(
+        "web_app.routes.today_routes.find_swap",
+        side_effect=fake_swap
+    ):
+        # Swap the first food.
+        response = client.get("/today?swap_plate=0&swap_item=0")
+        assert response.status_code == 200
+
+        with client.session_transaction() as user_session:
+            first_name = user_session["demo_current_plates"][0]["items"][0]["name"]
+
+        assert first_name.startswith("Swapped ")
+
+        # Swap a second food in the same plate.
+        response = client.get("/today?swap_plate=0&swap_item=1")
+        assert response.status_code == 200
+
+    with client.session_transaction() as user_session:
+        items = user_session["demo_current_plates"][0]["items"]
+
+    assert items[0]["name"] == first_name
+    assert items[1]["name"].startswith("Swapped ")

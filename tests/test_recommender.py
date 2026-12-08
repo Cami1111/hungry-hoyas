@@ -422,3 +422,47 @@ def test_recommend_plates_with_treat():
             item["station"].lower() != "sweets"
             for item in plate["items"]
         )
+
+
+
+def test_fruit_salad_not_used_as_vegetable_swap():
+    """Check fruit salad cannot replace a vegetable."""
+
+    original = {
+        "name": "Greek Salad",
+        "food_group": "veggie",
+        "calories": 210,
+        "protein_g": 5,
+        "carbs_g": 15,
+        "fat_g": 10
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "name": "Fresh Fruit Salad",
+            "calories": 35,
+            "protein_g": 0,
+            "carbs_g": 8,
+            "fat_g": 0
+        },
+        {
+            "name": "Steamed Broccoli",
+            "calories": 45,
+            "protein_g": 3,
+            "carbs_g": 5,
+            "fat_g": 0
+        }
+    ])
+
+    assert classify_food_group(
+        alternatives.iloc[0]
+    ) == "fruit"
+
+    replacement = find_swap(
+        original,
+        alternatives,
+        []
+    )
+
+    assert replacement is not None
+    assert replacement["name"] == "Steamed Broccoli"

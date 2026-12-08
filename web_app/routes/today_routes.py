@@ -125,6 +125,50 @@ def today():
         plates = []
 
 
+    #remember swaps while recommendations stay the same.
+    swap_context = {
+        "username": username,
+        "date": date_str,
+        "meal": meal_info["meal"],
+        "treat": include_treat,
+        "target": target,
+        "plate_ids": [
+            [
+    str(item.get("recipe_id", item.get("name", "")))
+    for item in plate["items"]
+]
+            for plate in plates
+        ]
+    }
+
+    if session.get("demo_swap_context") != swap_context:
+        session["demo_swap_context"] = swap_context
+        session["demo_swap_choices"] = {}
+
+    swap_choices = session.get("demo_swap_choices", {})
+
+    # Restore previous food swaps before applying a new one.
+    for key, saved_item in swap_choices.items():
+        plate_i, item_i = map(int, key.split(":"))
+
+        if (
+            0 <= plate_i < len(plates)
+            and 0 <= item_i < len(plates[plate_i]["items"])
+        ):
+            plate = plates[plate_i]
+            plate["items"][item_i] = saved_item
+
+            plate["totals"] = {
+                macro: sum(food[macro] for food in plate["items"])
+                for macro in (
+                    "calories", "protein_g", "carbs_g", "fat_g"
+                )
+            }
+
+            plate["status"] = plate_status(
+                plate["totals"], target
+            )
+
     # swap an item in a recommended plate.
     swap_plate = request.args.get("swap_plate", type=int)
     swap_item = request.args.get("swap_item", type=int)
@@ -157,7 +201,22 @@ def today():
             plate["status"] = plate_status(
                 plate["totals"], target
             )
+                        # Remember this replacement for the next page load.
+            stored_item = {
+                "recipe_id": str(replacement.get("recipe_id", replacement.get("name", ""))),
+                "name": str(replacement["name"]),
+                "station": str(replacement["station"]),
+                "serving_size": str(replacement["serving_size"]),
+                "food_group": str(replacement.get("food_group", ""))
+            }
 
+            for macro in (
+                "calories", "protein_g", "carbs_g", "fat_g"
+            ):
+                stored_item[macro] = float(replacement[macro])
+
+            swap_choices[f"{swap_plate}:{swap_item}"] = stored_item
+            session["demo_swap_choices"] = swap_choices
             flash("Food swapped successfully!", "success")
         else:
             flash("No similar food is available.", "warning")

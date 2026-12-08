@@ -125,6 +125,10 @@ def classify_food_group(row):
     if protein * 4 / calories >= 0.30:
         return "protein"
 
+    # Fruit salads should not count as vegetables.
+    if "fruit salad" in name:
+        return "fruit"
+
     if any(
         re.search(r"\b" + re.escape(word) + r"\b", name)
         for word in vegetables
