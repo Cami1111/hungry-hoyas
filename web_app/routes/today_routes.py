@@ -19,7 +19,7 @@ from flask import (
 )
 
 
-from app.db import get_user
+from app.db import get_user, get_meals, log_meal
 from app.hoyaeats import get_menu
 from app.meal_times import current_meal, EASTERN
 from app.recommender import filter_menu, meal_target, recommend_plates
@@ -51,6 +51,12 @@ def today():
 
     # Load today's real dining hall menu using Eastern time.
     date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    # Retrieve meals saved in SQLite for this student and date.
+    database_meals = get_meals(
+        username, date_str, db_path=db_path
+    )
+
     menu = get_menu(date_str)
     meal_info = current_meal()
 
@@ -67,11 +73,27 @@ def today():
     goals = user["goals"]
 
 
+    # Avoid counting meals twice when saved in SQLite.
+    session_plates = session.get("demo_logged_plates", [])
+
+    session_only_plates = [
+        plate for plate in session_plates
+        if not any(
+            plate["items"] == meal["items"]
+            and plate["totals"] == meal["totals"]
+            for meal in database_meals
+        )
+    ]
+
+    saved_plates = database_meals + session_only_plates
+
     eaten = {
-        "calories": 600,
-        "protein_g": 30,
-        "carbs_g": 50,
-        "fat_g": 20
+        macro: sum(
+            plate["totals"][macro] for plate in saved_plates
+        )
+        for macro in (
+            "calories", "protein_g", "carbs_g", "fat_g"
+        )
     }
 
     target = meal_target(
@@ -141,6 +163,15 @@ def today():
 
         session["demo_logged_plates"] = logged_plates
 
+    # Display saved meals without duplicate session copies.
+    logged_plates = database_meals + [
+        plate for plate in logged_plates
+        if not any(
+            plate["items"] == meal["items"]
+            and plate["totals"] == meal["totals"]
+            for meal in database_meals
+        )
+    ]
 
     # Calculate nutrition totals from logged demo plates.
     macros = ["calories", "protein_g", "carbs_g", "fat_g"]
@@ -199,16 +230,38 @@ def log_plate():
     selected_plate = current_plates[plate_index]
     saved_plates = session.get("demo_logged_plates", [])
 
+    # Check meals already saved in SQLite today.
+    username = session["username"]
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    db_path = current_app.config.get(
+        "DATABASE_PATH", "data/hungry_hoyas.db"
+    )
+
+    database_meals = get_meals(
+        username, date_str, db_path=db_path
+    )
+
     already_logged = any(
         saved["items"] == selected_plate["items"]
         and saved["totals"] == selected_plate["totals"]
-        for saved in saved_plates
+        for saved in saved_plates + database_meals
     )
 
     if already_logged:
         flash("You've already logged this plate.", "warning")
 
     else:
+        # Permanently save the selected meal in SQLite.
+        log_meal(
+            username,
+            date_str,
+            current_meal()["meal"],
+            selected_plate["items"],
+            selected_plate["totals"],
+            db_path=db_path
+        )
+
         saved_plates.append(selected_plate)
         session["demo_logged_plates"] = saved_plates
 

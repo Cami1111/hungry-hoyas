@@ -33,6 +33,47 @@ def sample_profile_for_demo_today(monkeypatch):
         lookup_student
     )
 
+    from app.db import get_meals as real_get_meals
+
+    def lookup_meals(username, date_str, db_path="data/hungry_hoyas.db"):
+        """Keep demo tests separate from saved meal records."""
+        if (
+            username == "teststudent"
+            and db_path == "data/hungry_hoyas.db"
+        ):
+            return []
+
+        return real_get_meals(
+            username, date_str, db_path=db_path
+        )
+
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.get_meals",
+        lookup_meals
+    )
+    from app.db import log_meal as real_log_meal
+
+    def save_test_meal(
+        username, date_str, meal, items, totals,
+        db_path="data/hungry_hoyas.db"
+    ):
+        """Keep older demo tests out of the real database."""
+        if (
+            username == "teststudent"
+            and db_path == "data/hungry_hoyas.db"
+        ):
+            return
+
+        return real_log_meal(
+            username, date_str, meal, items, totals,
+            db_path=db_path
+        )
+
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.log_meal",
+        save_test_meal
+    )
+
 @pytest.fixture(autouse=True)
 def sample_menu_and_meal_for_today(monkeypatch):
     """Keep Today tests independent of live menus and time."""
@@ -529,6 +570,12 @@ def test_demo_meal_logging():
     with client.session_transaction() as user_session:
         assert user_session["logged_plate_indices"] == [0]
 
+    # Restore the original plate to test duplicate protection.
+    with client.session_transaction() as user_session:
+        user_session["demo_current_plates"] = [
+            user_session["demo_logged_plates"][0]
+        ]
+
     # Logging the same plate again should show a warning.
     response = client.post(
         "/log",
@@ -888,3 +935,168 @@ def test_today_closed_hours(monkeypatch):
     assert b"Leo's is currently closed." in response.data
     assert b"Check back for Breakfast." in response.data
     recommend_mock.assert_not_called()
+
+
+def test_today_target_uses_logged_meals():
+    """Check that logged nutrition reduces the next meal target."""
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+        user_session["demo_logged_plates"] = [
+            {
+                "items": [{"name": "Sample Chicken"}],
+                "totals": {
+                    "calories": 440,
+                    "protein_g": 30,
+                    "carbs_g": 50,
+                    "fat_g": 14
+                }
+            }
+        ]
+
+    response = client.get("/today")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "<h3>880</h3>" in page
+    assert "<h3>60g</h3>" in page
+    assert "<h3>100g</h3>" in page
+    assert "<h3>28g</h3>" in page
+
+
+
+def test_today_displays_saved_sqlite_meals(tmp_path):
+    """Check saved database meals appear on the Today dashboard."""
+    from datetime import datetime
+    from app.db import init_db, create_user, log_meal
+    from app.meal_times import EASTERN
+
+    db_path = str(tmp_path / "saved_meals_test.db")
+    init_db(db_path)
+
+    goals = {
+        "calories": 2200,
+        "protein_g": 150,
+        "carbs_g": 250,
+        "fat_g": 70
+    }
+
+    create_user(
+        "savedstudent", goals, "", [], db_path=db_path
+    )
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    log_meal(
+        "savedstudent",
+        date_str,
+        "Lunch",
+        [{"name": "Previously Saved Chicken"}],
+        {
+            "calories": 440,
+            "protein_g": 30,
+            "carbs_g": 50,
+            "fat_g": 14
+        },
+        db_path=db_path
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "savedstudent"
+
+    response = client.get("/today")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Previously Saved Chicken" in page
+    assert "440 cal /" in page
+
+    # Reloading should not duplicate the saved meal.
+    response = client.get("/today")
+    page = response.get_data(as_text=True)
+
+    assert page.count("Previously Saved Chicken") == 1
+
+
+def test_meal_persists_after_logout(tmp_path):
+    """Check a logged meal stays saved after logout and login."""
+    from datetime import datetime
+    from app.db import create_user, get_meals, init_db
+    from app.meal_times import EASTERN
+
+    db_path = str(tmp_path / "persistent_meals.db")
+    init_db(db_path)
+
+    goals = {
+        "calories": 2200,
+        "protein_g": 150,
+        "carbs_g": 250,
+        "fat_g": 70
+    }
+
+    create_user(
+        "persistentstudent", goals, "", [], db_path=db_path
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "persistentstudent"
+
+    # Get a recommendation and log it.
+    response = client.get("/today")
+    assert response.status_code == 200
+
+    with client.session_transaction() as user_session:
+        original_plate = user_session["demo_current_plates"][0]
+
+    response = client.post(
+        "/log", data={"plate_index": "0"}
+    )
+    assert response.status_code == 302
+
+    # Verify the meal was saved to SQLite.
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    saved = get_meals(
+        "persistentstudent", date_str, db_path=db_path
+    )
+
+    assert len(saved) == 1
+    assert saved[0]["items"] == original_plate["items"]
+    assert saved[0]["totals"] == original_plate["totals"]
+
+    # Log out and sign back in.
+    client.get("/logout")
+
+    response = client.post(
+        "/login",
+        data={"username": "persistentstudent"},
+        follow_redirects=True
+    )
+
+    # The saved meal should still appear.
+    assert response.status_code == 200
+    assert b"Logged Plate 1" in response.data
+    assert len(get_meals(
+        "persistentstudent", date_str, db_path=db_path
+    )) == 1
