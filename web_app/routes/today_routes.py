@@ -1,7 +1,9 @@
 
 """Today page routes for HungryHoyas."""
 
+from datetime import datetime
 from pathlib import Path
+from datetime import datetime, timedelta
 
 import pandas as pd
 
@@ -18,6 +20,8 @@ from flask import (
 
 
 from app.db import get_user
+from app.hoyaeats import get_menu
+from app.meal_times import current_meal, EASTERN
 from app.recommender import filter_menu, meal_target, recommend_plates
 
 today_routes = Blueprint("today_routes", __name__)
@@ -45,22 +49,14 @@ def today():
         return redirect(url_for("home_routes.home"))
 
 
-    # Temporary sample menu until Camille's live scraper is ready.
-    sample_path = (
-        Path(__file__).resolve().parents[2]
-        / "tests"
-        / "fixtures"
-        / "menu_2026-11-30.csv"
-    )
-
-    menu = pd.read_csv(
-        sample_path,
-        dtype={"recipe_id": str}
-    )
+    # Load today's real dining hall menu using Eastern time.
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    menu = get_menu(date_str)
+    meal_info = current_meal()
 
     lunch_items = filter_menu(
         menu_df=menu,
-        meal="Lunch",
+        meal=meal_info["meal"],
         diet=user["diet"],
         avoid=user["avoid"]
     )
@@ -78,8 +74,11 @@ def today():
         "fat_g": 20
     }
 
-    target = meal_target(goals, eaten, meals_left=2)
-
+    target = meal_target(
+        goals,
+        eaten,
+        meals_left=max(1, meal_info["meals_left"])
+    )
 
    
     # Check whether the student requested a dessert.
@@ -87,12 +86,16 @@ def today():
     session["demo_include_treat"] = include_treat
 
 
-    plates = recommend_plates(
-        options_df=lunch_items,
-        target=target,
-        n=3,
-        include_treat=include_treat
-    )
+    # Only recommend plates when the dining hall is open.
+    if meal_info["is_open"]:
+        plates = recommend_plates(
+            options_df=lunch_items,
+            target=target,
+            n=3,
+            include_treat=include_treat
+        )
+    else:
+        plates = []
 
 
 
@@ -153,7 +156,8 @@ def today():
     return render_template(
         "today.html",
         username=username,
-        sample_meal="Lunch",
+        sample_meal=meal_info["meal"],
+        meal_is_open=meal_info["is_open"],
         sample_menu_count=len(lunch_items),
         sample_target=target,
         plates=plates,

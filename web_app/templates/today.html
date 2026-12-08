@@ -210,11 +210,10 @@
 </div>
 
 
-<!-- Sample menu recommendations -->
+<!-- Current dining hall menu -->
 <p class="small text-muted mb-4">
-    Demo menu from November 30, 2026.
-    {{ sample_menu_count }} filtered Lunch options.
-    Not today's live menu.
+    {{ sample_menu_count }} {{ sample_meal }} options
+    match your dietary preferences.
 </p>
 
 {% if plates %}
@@ -309,13 +308,24 @@
 
 </div>
 
+
+{% else %}
+
+{% if not meal_is_open %}
+
+<div class="alert alert-info">
+    Leo's is currently closed.
+    Check back for {{ sample_meal }}.
+</div>
+
 {% else %}
 
 <div class="alert alert-warning">
-    No balanced plates match the sample Lunch menu.
-    Try another meal or check back when more options
-    are available.
+    No balanced plates could be built from the available {{ sample_meal }} menu items.
+    Check back when more options are available.
 </div>
+
+{% endif %}
 
 {% endif %}
 

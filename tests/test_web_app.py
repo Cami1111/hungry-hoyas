@@ -33,6 +33,44 @@ def sample_profile_for_demo_today(monkeypatch):
         lookup_student
     )
 
+@pytest.fixture(autouse=True)
+def sample_menu_and_meal_for_today(monkeypatch):
+    """Keep Today tests independent of live menus and time."""
+    from pathlib import Path
+    import pandas as pd
+
+    sample_path = (
+        Path(__file__).parent
+        / "fixtures"
+        / "menu_2026-11-30.csv"
+    )
+
+
+    def fake_get_menu(date_str):
+        """Return sample menu data instead of fetching online."""
+        return pd.read_csv(
+            sample_path,
+            dtype={"recipe_id": str}
+        )
+
+    def fake_current_meal(now=None):
+        """Use a fixed Lunch period during testing."""
+        return {
+            "meal": "Lunch",
+            "is_open": True,
+            "closes_at": "4 pm",
+            "meals_left": 2,
+            "next_meal": "Dinner"
+        }
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.get_menu",
+        fake_get_menu
+    )
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.current_meal",
+        fake_current_meal
+    )
+
 
 
 def test_homepage_loads():
@@ -396,8 +434,7 @@ def test_today_recommendation_cards():
         response = client.get("/today")
 
     assert response.status_code == 200
-    assert b"No balanced plates match the sample Lunch menu" in response.data
-
+    assert b"No balanced plates could be built" in response.data
 
 
 
@@ -811,3 +848,43 @@ def test_sweet_treat_logging():
         assert len(saved) == 2
         assert saved[0]["items"][-1]["name"] == "Boston Cream Parfait"
         assert saved[1]["items"][-1]["name"] == "Brown Rice"
+
+
+def test_today_closed_hours(monkeypatch):
+    """Check that closed dining hours show a friendly message."""
+    from unittest.mock import patch
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test"
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "teststudent"
+
+    def fake_closed_meal(now=None):
+        """Simulate Leo's being closed after dinner."""
+        return {
+            "meal": "Breakfast",
+            "is_open": False,
+            "closes_at": None,
+            "meals_left": 0,
+            "next_meal": None
+        }
+
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.current_meal",
+        fake_closed_meal
+    )
+
+    with patch(
+        "web_app.routes.today_routes.recommend_plates"
+    ) as recommend_mock:
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"Leo's is currently closed." in response.data
+    assert b"Check back for Breakfast." in response.data
+    recommend_mock.assert_not_called()
