@@ -16,6 +16,8 @@ MENU_COLUMNS = ["recipe_id", "name", "meal_period", "meal_hours", "station",
                 "calories", "protein_g", "carbs_g", "fat_g"]
 
 MENU_URL = "https://www.hoyaeats.com/locations/fresh-food-company/"
+NUTRITION_COLUMNS = ["serving_size", "calories", "protein_g", "carbs_g", "fat_g"]
+MACRO_COLUMNS = ["calories", "protein_g", "carbs_g", "fat_g"]
 RECIPE_URL = "https://www.hoyaeats.com/wp-content/themes/nmc_dining/ajax-content/recipe.php"
 
 # came from Claude: custom request headers are not in the course notes
@@ -103,27 +105,48 @@ def fetch_nutrition(recipe_id):
     """Downloads one recipe's nutrition label and returns parse_nutrition's dict (or None)."""
     response = requests.get(RECIPE_URL, params={"recipe": recipe_id, "hide_allergens": 0},
                             headers=HEADERS, timeout=15)
+    response.raise_for_status()
     return parse_nutrition(response.json())
 
 
-def add_nutrition(menu):
-    """Looks up each unique recipe once and fills in serving size and macros on every row."""
-    nutrition_rows = []
-    for recipe_id in menu["recipe_id"].unique():
+def fetch_nutrition_with_retries(recipe_id, tries=3):
+    """Tries a nutrition lookup up to `tries` times, waiting a bit longer after each miss,
+    because the site sometimes refuses quick repeat requests. Returns None if every try fails."""
+    for attempt in range(1, tries + 1):
         try:
             nutrition = fetch_nutrition(recipe_id)
-        except Exception:
+        except Exception:  # network error, refused request or a reply that is not JSON
             nutrition = None
+        if nutrition:
+            return nutrition
+        if attempt < tries:
+            time.sleep(attempt)
+    return None
+
+
+def add_nutrition(menu):
+    """Fills in serving size and macros for every row that is still missing them.
+    Each recipe is looked up once, even if it is served at several meals."""
+    missing_ids = menu.loc[menu["calories"].isna(), "recipe_id"].unique()
+    nutrition_rows = []
+    for recipe_id in missing_ids:
+        nutrition = fetch_nutrition_with_retries(recipe_id)
         if nutrition:
             nutrition["recipe_id"] = recipe_id
             nutrition_rows.append(nutrition)
-        time.sleep(0.3)  # be polite to the server
+        time.sleep(0.5)  # be polite to the server
 
-    nutrition_df = pd.DataFrame(nutrition_rows, columns=["recipe_id", "serving_size", "calories",
-                                                         "protein_g", "carbs_g", "fat_g"])
-    menu = menu.drop(columns=["serving_size", "calories", "protein_g", "carbs_g", "fat_g"])
-    menu = menu.merge(nutrition_df, on="recipe_id", how="left")
-    return menu[MENU_COLUMNS]
+    if not nutrition_rows:
+        return menu
+
+    found = pd.DataFrame(nutrition_rows).set_index("recipe_id")
+    menu = menu.copy()
+    for column in NUTRITION_COLUMNS:
+        looked_up = menu["recipe_id"].map(found[column])
+        menu[column] = menu[column].astype(object).where(menu[column].notna(), looked_up)
+    menu[MACRO_COLUMNS] = menu[MACRO_COLUMNS].astype(float)
+    return menu
+
 
 def cache_path(date_str, data_dir="data"):
     """Where the menu for a date is saved, like data/menu_2026-11-30.csv."""
@@ -137,20 +160,27 @@ def saved_today(path):
     return datetime.fromtimestamp(os.path.getmtime(path)).date() == date.today()
 
 
+def read_cached_menu(path):
+    """Reads a saved menu CSV with ids as text and blank labels as empty text."""
+    menu = pd.read_csv(path, dtype={"recipe_id": str})
+    menu[["dietary", "allergens"]] = menu[["dietary", "allergens"]].fillna("")
+    return menu
+
+
 def get_menu(date_str, data_dir="data"):
     """Returns the menu for a date like '2026-11-30' as a DataFrame with MENU_COLUMNS.
-    Cached in data/menu_<date>.csv and refetched daily.
+    Cached in data/menu_<date>.csv and refetched daily. Items whose nutrition lookup
+    failed are looked up again on the next call, and the cache is updated.
     Returns an empty DataFrame with the same columns if no menu is posted."""
     path = cache_path(date_str, data_dir)
     if saved_today(path):
-        menu = pd.read_csv(path, dtype={"recipe_id": str})
-        menu[["dietary", "allergens"]] = menu[["dietary", "allergens"]].fillna("")
-        return menu
+        menu = read_cached_menu(path)
+    else:
+        menu = parse_menu_html(fetch_menu_html(date_str))
+        if menu.empty:
+            return menu
 
-    menu = parse_menu_html(fetch_menu_html(date_str))
-    if menu.empty:
-        return menu
-
-    menu = add_nutrition(menu)
-    menu.to_csv(path, index=False)
+    if menu["calories"].isna().any():
+        menu = add_nutrition(menu)
+        menu.to_csv(path, index=False)
     return menu
