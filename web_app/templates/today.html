@@ -217,13 +217,37 @@
 </p>
 
 {% if plates %}
+<!--carousel navigation buttons -->
+<div class="d-flex justify-content-end gap-2 mb-3">
 
-<div class="row g-4">
+    <button type="button"
+            class="btn btn-outline-primary"
+            aria-label="Previous plate"
+            onclick="moveCarousel(-1)">
+        ← Previous
+    </button>
+
+    <button type="button"
+            class="btn btn-outline-primary"
+            aria-label="Next plate"
+            onclick="moveCarousel(1)">
+        Next →
+    </button>
+
+</div>
+
+<!--layered carousel styling -->
+<div class="row g-4 flex-nowrap overflow-auto hh-carousel-track"
+     id="plate-carousel"
+     style="scroll-snap-type: x mandatory;">
 
     {% for plate in plates %}
     {% set plate_index = loop.index0 %}
 
-    <div class="col-lg-4">
+   <div class="col-10 col-md-6 col-lg-5 flex-shrink-0 hh-carousel-slide"
+     data-slide-index="{{ plate_index }}"
+     data-position="{% if plate_index == 0 %}center{% elif plate_index == 1 %}right{% else %}left{% endif %}"
+     style="scroll-snap-align: start;">
         <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
 
@@ -337,5 +361,91 @@
 {% endif %}
 
 {% endif %}
+
+<style>
+/* came from ChatGPT: centered, layered recommendation carousel */
+
+#plate-carousel.hh-carousel-track {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 0 !important;
+    margin: 0;
+    padding: 35px 0 50px;
+    overflow: hidden !important;
+    scroll-snap-type: none !important;
+    isolation: isolate;
+}
+
+#plate-carousel .hh-carousel-slide {
+    grid-area: 1 / 1;
+    width: min(85%, 370px) !important;
+    max-width: 370px;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0.35;
+    z-index: 1;
+    pointer-events: none;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+#plate-carousel .hh-carousel-slide[data-position="center"] {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+    z-index: 3;
+    pointer-events: auto;
+}
+
+#plate-carousel .hh-carousel-slide[data-position="left"] {
+    transform: translateX(-85%) scale(0.9);
+}
+
+#plate-carousel .hh-carousel-slide[data-position="right"] {
+    transform: translateX(85%) scale(0.9);
+}
+
+#plate-carousel .hh-carousel-slide[data-position="center"] > .card {
+    border: 2px solid #0f4b86 !important;
+    box-shadow: 0 18px 34px rgba(11, 37, 64, 0.14) !important;
+}
+</style>
+<script>
+    // rotate layered carousel cards.
+    function moveCarousel(direction) {
+        const slides = Array.from(
+            document.querySelectorAll(
+                "#plate-carousel .hh-carousel-slide"
+            )
+        );
+
+        if (slides.length < 2) return;
+
+        const currentIndex = slides.findIndex(
+            slide => slide.dataset.position === "center"
+        );
+
+        const nextIndex = (
+            (currentIndex >= 0 ? currentIndex : 0)
+            + direction
+            + slides.length
+        ) % slides.length;
+
+        slides.forEach((slide, index) => {
+            let position = "right";
+
+            if (index === nextIndex) {
+                position = "center";
+            } else if (
+                slides.length > 2 &&
+                index === (nextIndex - 1 + slides.length) % slides.length
+            ) {
+                position = "left";
+            }
+
+            slide.dataset.position = position;
+        });
+    }
+</script>
 
 {% endblock %}
