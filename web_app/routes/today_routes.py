@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from flask import (
+    current_app,
     Blueprint,
     flash,
     redirect,
@@ -16,7 +17,7 @@ from flask import (
 )
 
 
-
+from app.db import get_user
 from app.recommender import filter_menu, meal_target, recommend_plates
 
 today_routes = Blueprint("today_routes", __name__)
@@ -30,6 +31,19 @@ def today():
 
     if not username:
         return redirect(url_for("home_routes.home"))
+    
+    # Load this student's saved profile from SQLite.
+    db_path = current_app.config.get(
+        "DATABASE_PATH", "data/hungry_hoyas.db"
+    )
+
+    user = get_user(username, db_path=db_path)
+
+    if user is None:
+        session.clear()
+        flash("Profile not found. Please sign in again.", "warning")
+        return redirect(url_for("home_routes.home"))
+
 
     # Temporary sample menu until Camille's live scraper is ready.
     sample_path = (
@@ -47,17 +61,15 @@ def today():
     lunch_items = filter_menu(
         menu_df=menu,
         meal="Lunch",
-        diet="",
-        avoid=[]
+        diet=user["diet"],
+        avoid=user["avoid"]
     )
 
-    # Temporary example values until profile saving is connected.
-    goals = {
-        "calories": 2200,
-        "protein_g": 150,
-        "carbs_g": 250,
-        "fat_g": 70
-    }
+
+    
+    # Use the student's saved nutrition goals.
+    goals = user["goals"]
+
 
     eaten = {
         "calories": 600,

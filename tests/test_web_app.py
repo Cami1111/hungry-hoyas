@@ -3,6 +3,38 @@ import pytest
 from web_app import create_app
 
 
+@pytest.fixture(autouse=True)
+def sample_profile_for_demo_today(monkeypatch):
+    """Keep older Today tests separate from the real database."""
+    from app.db import get_user as real_get_user
+
+    def lookup_student(username, db_path="data/hungry_hoyas.db"):
+        if (
+            username == "teststudent"
+            and db_path == "data/hungry_hoyas.db"
+        ):
+            return {
+                "username": "teststudent",
+                "goals": {
+                    "calories": 2200,
+                    "protein_g": 150,
+                    "carbs_g": 250,
+                    "fat_g": 70
+                },
+                "diet": "",
+                "avoid": [],
+                "profile": None
+            }
+
+        return real_get_user(username, db_path=db_path)
+
+    monkeypatch.setattr(
+        "web_app.routes.today_routes.get_user",
+        lookup_student
+    )
+
+
+
 def test_homepage_loads():
     """Check that the app starts and serves the homepage."""
     app = create_app({
@@ -207,6 +239,62 @@ def test_profile_duplicate_username(tmp_path):
     # The second student should not be signed in.
     with other_client.session_transaction() as user_session:
         assert "username" not in user_session
+
+
+def test_today_uses_saved_profile(tmp_path):
+    """Check Today uses saved nutrition and dietary preferences."""
+    from unittest.mock import patch
+    from app.db import create_user, init_db
+    from app.recommender import filter_menu
+
+    db_path = str(tmp_path / "today_profile.db")
+    init_db(db_path)
+
+    goals = {
+        "calories": 1850,
+        "protein_g": 120,
+        "carbs_g": 215,
+        "fat_g": 55
+    }
+
+    create_user(
+        "savedstudent",
+        goals,
+        "vegetarian",
+        ["milk", "egg"],
+        db_path=db_path
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as user_session:
+        user_session["username"] = "savedstudent"
+
+    with patch(
+        "web_app.routes.today_routes.filter_menu",
+        wraps=filter_menu
+    ) as filter_mock:
+        with patch(
+            "web_app.routes.today_routes.recommend_plates",
+            return_value=[]
+        ):
+            response = client.get("/today")
+
+    page = " ".join(response.get_data(as_text=True).split())
+
+    assert response.status_code == 200
+    assert "0 cal / 1850 cal" in page
+    assert "0 g / 120 g" in page
+
+    assert filter_mock.call_args.kwargs["diet"] == "vegetarian"
+    assert filter_mock.call_args.kwargs["avoid"] == ["milk", "egg"]
+
 
 
 
