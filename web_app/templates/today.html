@@ -395,6 +395,13 @@
             </div>
 
         
+{% elif not meal_is_open %}
+
+    <div class="hh-empty-state" role="status">
+        <strong>Leo's is currently closed.</strong>
+        Check back for {{ sample_meal }}.
+    </div>
+
 {% elif not menu_available %}
 
     <div class="hh-empty-state" role="status">
@@ -402,15 +409,7 @@
         Please try again later.
     </div>
 
-{% elif not meal_is_open %}
-
-
-            <div class="hh-empty-state" role="status">
-                <strong>Leo's is currently closed.</strong>
-                Check back for {{ sample_meal }}.
-            </div>
-
-        {% else %}
+{% else %}
 
             <div class="hh-empty-state" role="status">
                 No balanced plates could be built from the available
@@ -1280,14 +1279,14 @@ const hoursVerified = {{ hours_verified|tojson }};
 const mealName = {{ sample_meal|upper|tojson }};
 const isOpen = {{ meal_is_open|tojson }};
 
-const openStatus = !menuAvailable
-    ? "TODAY'S MENU UNAVAILABLE"
-    : !hoursVerified
-        ? mealName + " HOURS UNVERIFIED"
-        : isOpen
-            ? mealName + " IS OPEN" +
-              (closingTime ? " UNTIL " + closingTime : "")
-            : mealName + " IS CLOSED";
+const openStatus = !isOpen
+    ? "LEO'S IS CLOSED"
+    : !menuAvailable
+        ? "TODAY'S MENU UNAVAILABLE"
+        : !hoursVerified
+            ? mealName + " HOURS UNVERIFIED"
+            : mealName + " IS OPEN" +
+              (closingTime ? " UNTIL " + closingTime : "");
 
         metaEl.textContent =
             formatted.toUpperCase().replace(' AT ', ' · ') +

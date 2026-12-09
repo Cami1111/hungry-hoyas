@@ -57,20 +57,41 @@
              src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
              alt="HungryHoyas bulldog logo">
 
-        {% if menu_summary %}
-            <p class="hh-home-menu-summary">
-                {% if menu_summary.source == 'website' %}
-                    Today at The Table:
-                {% else %}
-                    Today's saved menu at The Table:
-                {% endif %}
+        {% if not dining_is_open %}
 
+            <p class="hh-home-menu-summary">
+                <strong>Leo's is closed right now.</strong>
+
+                {% if service_finished %}
+                    Meal service has ended for
+                    {{ menu_date_label }}.
+                {% else %}
+                    No meal is being served at the moment.
+                {% endif %}
+            </p>
+
+            <p class="hh-home-source">
+                Hoya Hospitality may already show tomorrow's menu.
+                <a href="https://www.hoyaeats.com/locations/fresh-food-company/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    View the menu and check its date
+                </a>.
+            </p>
+
+        {% elif menu_summary %}
+
+            <p class="hh-home-menu-summary">
+                Menu requested for {{ menu_date_label }}:
                 {{ menu_summary.meal_periods }} meal periods,
                 {{ menu_summary.stations }} station labels,
                 {{ menu_summary.listings }} menu listings.
             </p>
 
             <p class="hh-home-source">
+                Counts cover the full day's menu,
+                not just dishes being served now.
+
                 {% if menu_summary.source == 'website' %}
                     Menu checked
                 {% else %}
@@ -78,18 +99,21 @@
                 {% endif %}
 
                 at {{ menu_summary.time_label }} ET.
+
                 Source:
                 <a href="https://www.hoyaeats.com/locations/fresh-food-company/"
                    target="_blank"
                    rel="noopener noreferrer">
-                    Hoya Hospitality
+                    Hoya Hospitality (verify selected date)
                 </a>.
             </p>
 
         {% else %}
+
             <p class="hh-home-menu-summary">
                 Today's menu counts are temporarily unavailable.
             </p>
+
         {% endif %}
 
         <div class="hh-home-login-divider"></div>

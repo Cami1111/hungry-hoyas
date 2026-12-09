@@ -23,7 +23,8 @@ from app.hoyaeats import (
     parse_menu_html,
     read_cached_menu,
 )
-from app.meal_times import EASTERN
+from app.meal_times import EASTERN, current_meal
+from web_app.menu_schedule import published_meal_status
 
 
 home_routes = Blueprint("home_routes", __name__)
@@ -144,20 +145,69 @@ def load_today_menu_summary():
     return summary
 
 
+def homepage_dining_status(now):
+    """Use cached posted hours, or the normal dining schedule."""
+    try:
+        cache = Path(cache_path(now.strftime("%Y-%m-%d")))
+
+        if cache.is_file():
+            modified = datetime.fromtimestamp(
+                cache.stat().st_mtime,
+                tz=EASTERN
+            )
+
+            if modified.date() == now.date():
+                posted = published_meal_status(
+                    read_cached_menu(cache),
+                    now=now
+                )
+
+                if posted is not None:
+                    return posted
+
+    except Exception as error:
+        current_app.logger.warning(
+            "Could not check cached meal hours: %s",
+            error
+        )
+
+    return current_meal(now=now)
+
+
 @home_routes.route("/")
 def home():
-    """Show the Homepage and current menu statistics."""
+    """Show menu counts only during meal service."""
+    now = datetime.now(EASTERN)
 
-    menu_summary = current_app.config.get(
-        "HOME_MENU_SUMMARY_OVERRIDE"
+    status = current_app.config.get(
+        "HOME_DINING_STATUS_OVERRIDE"
     )
 
-    if menu_summary is None and not current_app.testing:
-        menu_summary = load_today_menu_summary()
+    if status is None:
+        status = (
+            {"is_open": True, "meals_left": 1}
+            if current_app.testing
+            else homepage_dining_status(now)
+        )
+
+    summary = None
+
+    if status["is_open"]:
+        summary = current_app.config.get(
+            "HOME_MENU_SUMMARY_OVERRIDE"
+        )
+
+        if summary is None and not current_app.testing:
+            summary = load_today_menu_summary()
 
     return render_template(
         "home.html",
-        menu_summary=menu_summary,
+        menu_summary=summary,
+        dining_is_open=status["is_open"],
+        service_finished=status.get("meals_left", 1) == 0,
+        menu_date_label=(
+            f"{now.strftime('%B')} {now.day}, {now.year}"
+        ),
     )
 
 

@@ -63,23 +63,30 @@ def today():
         username, date_str, db_path=db_path
     )
 
-    try:
-        menu = get_menu(date_str)
-    except Exception as error:
-        current_app.logger.warning(
-            "Unable to load today's menu: %s", error
-        )
-        menu = pd.DataFrame(columns=MENU_COLUMNS)
-
     meal_info = current_meal()
     hours_verified = False
 
-    if not current_app.testing and not menu.empty:
-        posted = published_meal_status(menu)
+    # Skip slow nutrition requests after the final meal.
+    if meal_info["meals_left"] == 0:
+        menu = pd.DataFrame(columns=MENU_COLUMNS)
 
-        if posted is not None:
-            meal_info = posted
-            hours_verified = True
+    else:
+        try:
+            menu = get_menu(date_str)
+
+        except Exception as error:
+            current_app.logger.warning(
+                "Unable to load today's menu: %s",
+                error
+            )
+            menu = pd.DataFrame(columns=MENU_COLUMNS)
+
+        if not current_app.testing and not menu.empty:
+            posted = published_meal_status(menu)
+
+            if posted is not None:
+                meal_info = posted
+                hours_verified = True
 
     lunch_items = filter_menu(
         menu_df=menu,

@@ -73,6 +73,24 @@ def test_dashboard_handles_menu_outage(tmp_path, monkeypatch):
 
     monkeypatch.setattr(today_routes, "get_menu", unavailable)
 
+    # Simulate an open dining hall so this test checks
+    # a menu outage, regardless of the actual time.
+    def open_meal(now=None):
+        return {
+            "meal": "Lunch",
+            "is_open": True,
+            "closes_at": "4 PM",
+            "meals_left": 2,
+            "next_meal": "Dinner",
+        }
+
+    monkeypatch.setattr(
+        today_routes,
+        "current_meal",
+        open_meal,
+    )
+
+
     app = create_app({
         "TESTING": True,
         "SECRET_KEY": "test",
