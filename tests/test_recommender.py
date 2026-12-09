@@ -1,7 +1,6 @@
 
 """Tests for the HungryHoyas recommendation functions."""
 
-
 import pandas as pd
 
 from app.recommender import (
@@ -12,8 +11,6 @@ from app.recommender import (
     plate_status,
     recommend_plates,
 )
-
-
 
 
 def test_meal_target():
@@ -39,7 +36,6 @@ def test_meal_target():
     assert result["protein_g"] == 60
     assert result["carbs_g"] == 100
     assert result["fat_g"] == 25
-
 
 
 def test_filter_menu():
@@ -77,8 +73,6 @@ def test_filter_menu():
     assert result["recipe_id"].is_unique
 
 
-
-
 def test_filter_menu_diet_and_allergens():
     """Check vegan, allergen, and pork restrictions."""
 
@@ -111,8 +105,6 @@ def test_filter_menu_diet_and_allergens():
     )
 
     assert "4" not in no_pork_result["recipe_id"].tolist()
-
-
 
 
 def test_classify_food_group():
@@ -152,8 +144,6 @@ def test_classify_food_group():
     assert classify_food_group(chicken) == "protein"
 
 
-
-
 def test_plate_status():
     """Check the three plate status categories."""
 
@@ -180,7 +170,6 @@ def test_plate_status():
 
         assert result["label"] == label
         assert result["color"] == color
-
 
 
 def test_recommend_plates():
@@ -274,7 +263,6 @@ def test_recommend_plates():
         assert "status" in plate
 
 
-
 def test_find_swap():
     """Check that food swaps use the same food group."""
 
@@ -330,7 +318,6 @@ def test_find_swap():
     )
 
     assert no_swap is None
-
 
 
 def test_recommend_plates_with_treat():
@@ -424,7 +411,6 @@ def test_recommend_plates_with_treat():
         )
 
 
-
 def test_fruit_salad_not_used_as_vegetable_swap():
     """Check fruit salad cannot replace a vegetable."""
 
@@ -466,3 +452,172 @@ def test_fruit_salad_not_used_as_vegetable_swap():
 
     assert replacement is not None
     assert replacement["name"] == "Steamed Broccoli"
+
+
+# Regression tests for Camille's swap concerns.
+
+def test_treat_swap_stays_in_sweets_and_avoids_sauce():
+    """Dessert must swap for dessert, not a sauce."""
+
+    original = {
+        "recipe_id": "301",
+        "name": "Chocolate Cookie",
+        "station": "Sweets",
+        "serving_size": "1 each",
+        "food_group": "other",
+        "calories": 180,
+        "protein_g": 3,
+        "carbs_g": 26,
+        "fat_g": 8
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "recipe_id": "302",
+            "name": "Chocolate Sauce",
+            "station": "Sweets",
+            "serving_size": "1 cup",
+            "calories": 179,
+            "protein_g": 3,
+            "carbs_g": 26,
+            "fat_g": 8
+        },
+        {
+            "recipe_id": "303",
+            "name": "Vanilla Cookie",
+            "station": "Sweets",
+            "serving_size": "1 each",
+            "calories": 190,
+            "protein_g": 4,
+            "carbs_g": 28,
+            "fat_g": 8
+        }
+    ])
+
+    replacement = find_swap(original, alternatives, [])
+
+    assert replacement is not None
+    assert replacement["name"] == "Vanilla Cookie"
+    assert replacement["station"] == "Sweets"
+    assert replacement["food_group"] == "other"
+
+
+def test_treat_swap_returns_none_without_valid_dessert():
+    """Never substitute a non-dessert when no treat is eligible."""
+
+    original = {
+        "name": "Chocolate Cookie",
+        "station": "Sweets",
+        "food_group": "other",
+        "calories": 180,
+        "protein_g": 3,
+        "carbs_g": 26,
+        "fat_g": 8
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "name": "Chocolate Sauce",
+            "station": "Condiments",
+            "serving_size": "1 cup",
+            "calories": 170,
+            "protein_g": 3,
+            "carbs_g": 25,
+            "fat_g": 8
+        }
+    ])
+
+    assert find_swap(original, alternatives, []) is None
+
+
+def test_regular_swap_rejects_small_and_low_calorie_items():
+    """Reject items below 40 calories or measured in tablespoons."""
+
+    original = {
+        "name": "Garlic Broccoli",
+        "station": "Vegetables",
+        "serving_size": "1 cup",
+        "food_group": "veggie",
+        "calories": 60,
+        "protein_g": 2,
+        "carbs_g": 10,
+        "fat_g": 1
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "name": "Steamed Spinach",
+            "station": "Vegetables",
+            "serving_size": "1 cup",
+            "calories": 35,
+            "protein_g": 2,
+            "carbs_g": 5,
+            "fat_g": 1
+        },
+        {
+            "name": "Sauteed Kale",
+            "station": "Vegetables",
+            "serving_size": "2 Tbsp",
+            "calories": 62,
+            "protein_g": 2,
+            "carbs_g": 10,
+            "fat_g": 1
+        },
+        {
+            "name": "Roasted Zucchini",
+            "station": "Vegetables",
+            "serving_size": "1 cup",
+            "calories": 80,
+            "protein_g": 2,
+            "carbs_g": 10,
+            "fat_g": 1
+        }
+    ])
+
+    replacement = find_swap(original, alternatives, [])
+
+    assert replacement is not None
+    assert replacement["name"] == "Roasted Zucchini"
+    assert replacement["food_group"] == "veggie"
+
+
+def test_regular_food_cannot_swap_into_sweets():
+    """A normal side cannot become a dessert during a swap."""
+
+    original = {
+        "name": "Fresh Apple",
+        "station": "Fruit",
+        "serving_size": "1 each",
+        "food_group": "fruit",
+        "calories": 95,
+        "protein_g": 0,
+        "carbs_g": 25,
+        "fat_g": 0
+    }
+
+    alternatives = pd.DataFrame([
+        {
+            "name": "Apple Tart",
+            "station": "Sweets",
+            "serving_size": "1 each",
+            "calories": 96,
+            "protein_g": 0,
+            "carbs_g": 25,
+            "fat_g": 0
+        },
+        {
+            "name": "Fresh Pear",
+            "station": "Fruit",
+            "serving_size": "1 each",
+            "calories": 110,
+            "protein_g": 0,
+            "carbs_g": 28,
+            "fat_g": 0
+        }
+    ])
+
+    replacement = find_swap(original, alternatives, [])
+
+    assert replacement is not None
+    assert replacement["name"] == "Fresh Pear"
+    assert replacement["food_group"] == "fruit"

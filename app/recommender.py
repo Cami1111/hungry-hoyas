@@ -1,8 +1,11 @@
 
 """Meal recommendation functions for HungryHoyas."""
-import re 
+
+import re
 from itertools import combinations
+
 import pandas as pd
+
 
 def meal_target(goals, eaten, meals_left):
     """Calculate the nutrition target for each remaining meal."""
@@ -19,8 +22,7 @@ def meal_target(goals, eaten, meals_left):
     return target
 
 
-
-#  pandas filtering and exact dietary label matching.
+# Pandas filtering and exact dietary label matching.
 def filter_menu(menu_df, meal, diet, avoid):
     """Filter menu items by meal, diet, and avoided foods."""
 
@@ -79,9 +81,7 @@ def filter_menu(menu_df, meal, diet, avoid):
     return menu_df.loc[valid_rows].copy()
 
 
-
-
-#regex for whole-word food matching.
+# Regex for whole-word food matching.
 def classify_food_group(row):
     """Classify a menu item as protein, veggie, fruit, carb, or other."""
 
@@ -147,8 +147,6 @@ def classify_food_group(row):
     return "other"
 
 
-
-
 def plate_status(totals, target):
     """Evaluate how closely a plate matches nutrition targets."""
 
@@ -174,8 +172,7 @@ def plate_status(totals, target):
     return {"label": "Off track", "color": "danger"}
 
 
-# generate and rank balanced food combinations.
-
+# Generate and rank balanced food combinations.
 def recommend_plates(options_df, target, n=3, include_treat=False):
     """Return up to n balanced plates, optionally with one sweet treat."""
 
@@ -312,15 +309,33 @@ def recommend_plates(options_df, target, n=3, include_treat=False):
     return selected
 
 
-
-
-
 def find_swap(item, options_df, exclude_names):
-    """Find the closest alternative in the same food group."""
+    """
+    Find a similar, eligible alternative without breaking plate rules.
+
+    Regular items must keep their food group and respect the
+    recommendation calorie and serving-size restrictions.
+
+    Sweet treats must remain in the Sweets station and cannot
+    be replaced by sauces or condiments.
+    """
 
     macros = ["calories", "protein_g", "carbs_g", "fat_g"]
 
-    food_group = item.get("food_group") or classify_food_group(item)
+    original_station = str(
+        item.get("station", "")
+    ).strip().lower()
+
+    is_treat = original_station == "sweets"
+
+    # Dessert is a special plate role, separate from regular
+    # protein, vegetable, fruit, or carbohydrate classification.
+    if is_treat:
+        food_group = "other"
+    else:
+        food_group = (
+            item.get("food_group") or classify_food_group(item)
+        )
 
     excluded = {
         str(name).strip().lower()
@@ -329,8 +344,16 @@ def find_swap(item, options_df, exclude_names):
 
     excluded.add(str(item["name"]).strip().lower())
 
+    original_recipe_id = item.get("recipe_id")
+
     best_item = None
     best_score = float("inf")
+
+    # Avoid choosing standalone sauces as dessert replacements,
+    # even if they happen to be listed at the Sweets station.
+    condiment_pattern = (
+        r"\b(sauce|syrup|dressing|dip|spread|gravy|topping)\b"
+    )
 
     for candidate in options_df.to_dict("records"):
 
@@ -339,12 +362,62 @@ def find_swap(item, options_df, exclude_names):
         if name in excluded:
             continue
 
+        # Do not replace a food with the same recipe under
+        # a slightly different name.
+        if (
+            original_recipe_id is not None
+            and candidate.get("recipe_id") is not None
+            and str(candidate["recipe_id"]) == str(original_recipe_id)
+        ):
+            continue
+
+        # Swaps need complete nutrition information.
         if any(pd.isna(candidate[macro]) for macro in macros):
             continue
 
-        if classify_food_group(candidate) != food_group:
+        if float(candidate["calories"]) <= 0:
             continue
 
+        serving_size = str(
+            candidate.get("serving_size", "")
+        ).strip().lower()
+
+        # Exclude tablespoon-sized replacements.
+        if "tbsp" in serving_size or "tablespoon" in serving_size:
+            continue
+
+        candidate_station = str(
+            candidate.get("station", "")
+        ).strip().lower()
+
+        candidate_is_treat = candidate_station == "sweets"
+
+        if is_treat:
+            # A sweet treat can only swap with another
+            # legitimate item from the Sweets station.
+            if not candidate_is_treat:
+                continue
+
+            if re.search(condiment_pattern, name):
+                continue
+
+        else:
+            # Do not introduce dessert into a regular plate slot.
+            if candidate_is_treat:
+                continue
+
+            # Regular plate items must meet the existing
+            # minimum calorie requirement.
+            if candidate["calories"] < 40:
+                continue
+
+            # Keep the same classified food group so a swap
+            # cannot remove the vegetable/protein role or
+            # introduce an additional carbohydrate role.
+            if classify_food_group(candidate) != food_group:
+                continue
+
+        # Rank eligible replacements by closeness in macros.
         score = sum(
             abs(candidate[macro] - item[macro])
             / max(abs(item[macro]), 1)
@@ -354,6 +427,8 @@ def find_swap(item, options_df, exclude_names):
         if score < best_score:
             best_score = score
             best_item = dict(candidate)
+
+            # Keep the food's original role in the plate.
             best_item["food_group"] = food_group
 
     return best_item
