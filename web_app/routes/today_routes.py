@@ -20,7 +20,8 @@ from flask import (
 
 
 from app.db import get_user, get_meals, log_meal
-from app.hoyaeats import get_menu
+from app.hoyaeats import MENU_COLUMNS, get_menu
+from web_app.menu_schedule import published_meal_status
 from app.meal_times import current_meal, EASTERN
 from app.recommender import (
     filter_menu,
@@ -62,8 +63,23 @@ def today():
         username, date_str, db_path=db_path
     )
 
-    menu = get_menu(date_str)
+    try:
+        menu = get_menu(date_str)
+    except Exception as error:
+        current_app.logger.warning(
+            "Unable to load today's menu: %s", error
+        )
+        menu = pd.DataFrame(columns=MENU_COLUMNS)
+
     meal_info = current_meal()
+    hours_verified = False
+
+    if not current_app.testing and not menu.empty:
+        posted = published_meal_status(menu)
+
+        if posted is not None:
+            meal_info = posted
+            hours_verified = True
 
     lunch_items = filter_menu(
         menu_df=menu,
@@ -224,6 +240,7 @@ def today():
 
     # Remember how many demo plates can be selected.
     session["demo_plate_count"] = len(plates)
+    session["demo_active_meal"] = meal_info["meal"]
 
     # Remember recipe IDs for food swaps.
     session["demo_swap_item_ids"] = [
@@ -308,8 +325,8 @@ def today():
         daily_goals=goals,
         include_treat=include_treat,
         menu_available=not menu.empty,
-        hours_verified=False,
-        meal_closes_at=None,
+        hours_verified=hours_verified,
+        meal_closes_at=(meal_info["closes_at"] if hours_verified else None),
     )
 
 
@@ -368,7 +385,7 @@ def log_plate():
         log_meal(
             username,
             date_str,
-            current_meal()["meal"],
+            session.get("demo_active_meal") or current_meal()["meal"],
             selected_plate["items"],
             selected_plate["totals"],
             db_path=db_path
