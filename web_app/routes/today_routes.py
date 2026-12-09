@@ -32,6 +32,33 @@ from app.recommender import (
 )
 today_routes = Blueprint("today_routes", __name__)
 
+# Session-only information belongs to one calendar day.
+DAILY_SESSION_KEYS = (
+    "demo_logged_plates",
+    "logged_plate_indices",
+    "demo_current_plates",
+    "demo_swap_context",
+    "demo_swap_choices",
+    "demo_plate_count",
+    "demo_swap_item_ids",
+    "demo_include_treat",
+    "demo_active_meal",
+)
+
+
+def prepare_daily_session(date_str):
+    """Clear yesterday's session data without deleting SQLite meals."""
+    previous = session.get("demo_session_date")
+
+    if previous is not None and previous != date_str:
+        for key in DAILY_SESSION_KEYS:
+            session.pop(key, None)
+
+    session["demo_session_date"] = date_str
+
+
+
+
 
 @today_routes.route("/today", methods=["GET"])
 def today():
@@ -57,6 +84,7 @@ def today():
 
     # Load today's real dining hall menu using Eastern time.
     date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    prepare_daily_session(date_str)
 
     # Retrieve meals saved in SQLite for this student and date.
     database_meals = get_meals(
@@ -345,6 +373,25 @@ def log_plate():
 
     if not session.get("username"):
         return redirect(url_for("home_routes.home"))
+
+    current_date = datetime.now(EASTERN).strftime(
+        "%Y-%m-%d"
+    )
+
+    previous_date = session.get("demo_session_date")
+
+    if (
+        previous_date is not None
+        and previous_date != current_date
+    ):
+        prepare_daily_session(current_date)
+
+        flash(
+            "It's a new day. Please select a fresh plate.",
+            "warning",
+        )
+
+        return redirect(url_for("today_routes.today"))
 
     plate_index = request.form.get(
         "plate_index", type=int
