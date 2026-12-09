@@ -91,7 +91,7 @@ def sample_menu_and_meal_for_today(monkeypatch):
         / "menu_2026-11-30.csv"
     )
 
-    def fake_get_menu(date_str):
+    def fake_get_menu(date_str, meal=None):
         """Return sample menu data instead of fetching online."""
         return pd.read_csv(
             sample_path,
@@ -578,7 +578,7 @@ def test_demo_meal_logging():
         follow_redirects=True
     )
 
-    assert b"already logged this plate" in response.data
+    assert b"already logged a plate for" in response.data
 
 
 def test_demo_daily_progress():
@@ -751,7 +751,8 @@ def test_logged_plate_stays_saved():
     assert response.status_code == 200
     assert "Logged Plate 1" in page
     assert "Original Chicken" in page
-    assert "New Turkey" in page
+    assert "New Turkey" not in page
+    assert "Lunch already logged" in page
 
     # The original meal must still be saved.
     with client.session_transaction() as user_session:
@@ -866,24 +867,23 @@ def test_sweet_treat_logging():
         page = response.get_data(as_text=True)
 
         assert "Boston Cream Parfait" in page
-        assert "Brown Rice" in page
+        assert "Brown Rice" not in page
 
-        # The new Option 1 is different and can also be logged.
+        # A second plate cannot be logged for the same lunch.
         response = client.post(
             "/log",
             data={"plate_index": "0"},
             follow_redirects=True
         )
 
-        assert b"Logged Plate 2" in response.data
+        assert b"already logged a plate for Lunch" in response.data
 
-    # Both original meal snapshots must remain saved.
+    # Only the first confirmed lunch is saved.
     with client.session_transaction() as user_session:
         saved = user_session["demo_logged_plates"]
 
-        assert len(saved) == 2
+        assert len(saved) == 1
         assert saved[0]["items"][-1]["name"] == "Boston Cream Parfait"
-        assert saved[1]["items"][-1]["name"] == "Brown Rice"
 
 
 def test_today_closed_hours(monkeypatch):
@@ -1279,3 +1279,347 @@ def test_edit_profile_updates_existing_user(tmp_path):
     assert updated["diet"] == "vegan"
     assert updated["avoid"] == ["egg", "soy"]
     assert updated["profile"]["goal_mode"] == "manual"
+
+
+def test_today_logged_plate_keeps_food_details():
+    """Snapshots retain per-item calories and serving sizes."""
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "teststudent"
+
+    response = client.get("/today")
+    assert response.status_code == 200
+
+    with client.session_transaction() as s:
+        food = s["demo_current_plates"][0]["items"][0]
+
+    assert food["name"]
+    assert food["calories"] > 0
+    assert food["serving_size"]
+    assert food["station"]
+
+
+def test_swap_outage_fails_gracefully():
+    """Unavailable menu data should not crash POST /swap."""
+    from unittest.mock import patch
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "teststudent"
+
+    assert client.get("/today").status_code == 200
+
+    with patch(
+        "web_app.routes.today_routes.get_menu",
+        side_effect=ConnectionError("Provider unavailable"),
+    ):
+        response = client.post(
+            "/swap",
+            data={
+                "swap_plate": "0",
+                "swap_item": "0",
+                "include_treat": "0",
+            },
+            follow_redirects=True,
+        )
+
+    assert response.status_code == 200
+    assert b"temporarily unavailable" in response.data
+
+
+def test_no_eligible_treat_gives_useful_message():
+    """Diet restrictions should give a helpful warning."""
+    from unittest.mock import patch
+    from app.recommender import filter_menu as real_filter_menu
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "teststudent"
+
+    def without_sweets(**kwargs):
+        eligible = real_filter_menu(**kwargs)
+        return eligible.loc[
+            eligible["station"]
+            .str.strip().str.casefold() != "sweets"
+        ].copy()
+
+    with patch(
+        "web_app.routes.today_routes.filter_menu",
+        side_effect=without_sweets,
+    ):
+        response = client.get("/today?include_treat=1")
+
+    assert response.status_code == 200
+    assert (
+        b"No sweet treats match your dietary preferences"
+        in response.data
+    )
+
+
+
+
+def test_today_passes_breakfast_to_recommender():
+    """Today supplies the active meal to the plate builder."""
+    from unittest.mock import patch
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "teststudent"
+
+    with patch(
+        "web_app.routes.today_routes.current_meal",
+        return_value={
+            "meal": "Breakfast",
+            "is_open": True,
+            "closes_at": "10:30 am",
+            "meals_left": 3,
+            "next_meal": "Lunch",
+        },
+    ), patch(
+        "web_app.routes.today_routes.recommend_plates",
+        return_value=[],
+    ) as recommend_mock:
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert recommend_mock.call_args.kwargs["meal"] == "Breakfast"
+
+
+def test_repeated_logging_different_plate_cannot_duplicate_meal(tmp_path):
+    """Different recommendations cannot create two Lunch logs."""
+    from app.db import create_user, init_db, get_meals
+    from datetime import datetime
+    from app.meal_times import EASTERN
+
+    db_path = str(tmp_path / "one_lunch.db")
+    init_db(db_path)
+
+    create_user(
+        "one_lunch_student",
+        {
+            "calories": 2200,
+            "protein_g": 150,
+            "carbs_g": 250,
+            "fat_g": 70,
+        },
+        "",
+        [],
+        db_path=db_path,
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "one_lunch_student"
+
+    assert client.get("/today").status_code == 200
+
+    with client.session_transaction() as s:
+        choices = s["demo_current_plates"]
+
+    assert len(choices) >= 2
+
+    first = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True,
+    )
+
+    assert b"Plate added to your meal log" in first.data
+    assert b"Lunch already logged" in first.data
+    assert b"I'm eating this" not in first.data
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    saved = get_meals(
+        "one_lunch_student",
+        date_str,
+        db_path=db_path,
+    )
+    assert len(saved) == 1
+
+    # Simulate a stale page offering a different plate.
+    with client.session_transaction() as s:
+        s["demo_current_plates"] = choices
+        s["demo_active_meal"] = "Lunch"
+
+    second = client.post(
+        "/log",
+        data={"plate_index": "1"},
+        follow_redirects=True,
+    )
+
+    assert b"already logged a plate for Lunch" in second.data
+
+    saved_again = get_meals(
+        "one_lunch_student",
+        date_str,
+        db_path=db_path,
+    )
+    assert len(saved_again) == 1
+
+
+def test_logged_breakfast_shows_lunch_target(tmp_path):
+    """The next target uses the two remaining meals."""
+    from unittest.mock import patch
+    from datetime import datetime
+    from app.meal_times import EASTERN
+    from app.db import create_user, init_db, log_meal
+
+    db_path = str(tmp_path / "breakfast_done.db")
+    init_db(db_path)
+
+    create_user(
+        "breakfast_done_student",
+        {
+            "calories": 1955,
+            "protein_g": 112,
+            "carbs_g": 255,
+            "fat_g": 54,
+        },
+        "",
+        [],
+        db_path=db_path,
+    )
+
+    log_meal(
+        "breakfast_done_student",
+        datetime.now(EASTERN).strftime("%Y-%m-%d"),
+        "Breakfast",
+        [{"name": "Test Breakfast"}],
+        {
+            "calories": 680,
+            "protein_g": 40,
+            "carbs_g": 81,
+            "fat_g": 19,
+        },
+        db_path=db_path,
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "breakfast_done_student"
+
+    with patch(
+        "web_app.routes.today_routes.current_meal",
+        return_value={
+            "meal": "Breakfast",
+            "is_open": True,
+            "closes_at": "10:30 am",
+            "meals_left": 3,
+            "next_meal": "Lunch",
+        },
+    ):
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"Target for Lunch" in response.data
+    assert b"<h3>638</h3>" in response.data
+    assert b"<h3>36g</h3>" in response.data
+    assert b"<h3>87g</h3>" in response.data
+    assert b"<h3>18g</h3>" in response.data
+    assert b"Breakfast already logged" in response.data
+    assert b"I'm eating this" not in response.data
+
+
+def test_logged_dinner_has_no_next_target(tmp_path):
+    """No further meal target after Dinner is logged."""
+    from unittest.mock import patch
+    from datetime import datetime
+    from app.meal_times import EASTERN
+    from app.db import create_user, init_db, log_meal
+
+    db_path = str(tmp_path / "dinner_done.db")
+    init_db(db_path)
+
+    create_user(
+        "dinner_done_student",
+        {
+            "calories": 2000,
+            "protein_g": 120,
+            "carbs_g": 240,
+            "fat_g": 70,
+        },
+        "",
+        [],
+        db_path=db_path,
+    )
+
+    log_meal(
+        "dinner_done_student",
+        datetime.now(EASTERN).strftime("%Y-%m-%d"),
+        "Dinner",
+        [{"name": "Test Dinner"}],
+        {
+            "calories": 600,
+            "protein_g": 35,
+            "carbs_g": 70,
+            "fat_g": 15,
+        },
+        db_path=db_path,
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "dinner_done_student"
+
+    with patch(
+        "web_app.routes.today_routes.current_meal",
+        return_value={
+            "meal": "Dinner",
+            "is_open": True,
+            "closes_at": "8 pm",
+            "meals_left": 1,
+            "next_meal": None,
+        },
+    ):
+        response = client.get("/today")
+
+    assert response.status_code == 200
+    assert b"Dinner already logged" in response.data
+    assert b"Target for Dinner" not in response.data
+    assert b"No active meal target" in response.data

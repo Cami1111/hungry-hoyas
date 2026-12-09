@@ -68,7 +68,7 @@ def test_dashboard_handles_menu_outage(tmp_path, monkeypatch):
         db_path=db_path,
     )
 
-    def unavailable(date_str):
+    def unavailable(date_str, meal=None):
         raise ConnectionError("Hoya Eats unavailable")
 
     monkeypatch.setattr(today_routes, "get_menu", unavailable)

@@ -167,7 +167,7 @@ Activate the Python environment and run:
 python -m pytest -q
 ```
 
-As of December 8, 2026, **76 automated tests pass** on the `yanelvis/app` development branch.
+Automated tests run locally and in GitHub Actions on the `yanelvis/app` development branch. Check the latest workflow run for the current test count.
 
 Tests cover menu parsing and caching, macro calculations, meal-time logic, profile creation and editing, dietary filtering, recommendation generation, food swaps, meal logging, closed dining hours, menu outages, and daily session resets.
 

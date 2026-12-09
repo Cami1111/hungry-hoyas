@@ -59,6 +59,83 @@ def prepare_daily_session(date_str):
 
 
 
+def snapshot_plate(plate):
+    """Create a session-safe meal with individual food details."""
+    items = []
+
+    for item in plate["items"]:
+        food = {
+            "name": str(item["name"]),
+        }
+
+        for key in (
+            "recipe_id", "station",
+            "serving_size", "food_group"
+        ):
+            if (
+                item.get(key) is not None
+                and pd.notna(item[key])
+            ):
+                food[key] = str(item[key])
+
+        for key in (
+            "calories", "protein_g",
+            "carbs_g", "fat_g"
+        ):
+            if (
+                item.get(key) is not None
+                and pd.notna(item[key])
+            ):
+                food[key] = float(item[key])
+
+        items.append(food)
+
+    return {
+        "items": items,
+        "totals": {
+            macro: float(plate["totals"][macro])
+            for macro in (
+                "calories", "protein_g",
+                "carbs_g", "fat_g"
+            )
+        },
+    }
+
+
+def load_service_menu(date_str, meal_info):
+    """Load current-meal nutrition and published meal hours."""
+    menu = get_menu(
+        date_str,
+        meal=meal_info["meal"],
+    )
+
+    posted = None
+
+    if not current_app.testing and not menu.empty:
+        posted = published_meal_status(menu)
+
+        if (
+            posted is not None
+            and posted["is_open"]
+            and posted["meal"] != meal_info["meal"]
+        ):
+            menu = get_menu(
+                date_str,
+                meal=posted["meal"],
+            )
+
+    return menu, posted
+
+
+def meal_already_saved(plates, meal_name):
+    """Check whether this meal was logged today."""
+    return bool(meal_name) and any(
+        str(plate.get("meal", "")).casefold()
+        == str(meal_name).casefold()
+        for plate in plates
+    )
+
+
 @today_routes.route("/today", methods=["GET"])
 def today():
     """Display the Today page using sample dining hall data."""
@@ -99,21 +176,21 @@ def today():
 
     else:
         try:
-            menu = get_menu(date_str)
+            menu, posted = load_service_menu(
+                date_str, meal_info
+            )
 
         except Exception as error:
             current_app.logger.warning(
                 "Unable to load today's menu: %s",
-                error
+                error,
             )
             menu = pd.DataFrame(columns=MENU_COLUMNS)
+            posted = None
 
-        if not current_app.testing and not menu.empty:
-            posted = published_meal_status(menu)
-
-            if posted is not None:
-                meal_info = posted
-                hours_verified = True
+        if posted is not None:
+            meal_info = posted
+            hours_verified = True
 
     lunch_items = filter_menu(
         menu_df=menu,
@@ -151,25 +228,61 @@ def today():
         )
     }
 
+    meal_is_logged = meal_already_saved(
+        saved_plates, meal_info["meal"]
+    )
+
+    target_meal = (
+        meal_info.get("next_meal")
+        if meal_is_logged
+        else meal_info["meal"]
+    )
+
+    remaining_meals = max(
+        1,
+        meal_info["meals_left"] - int(meal_is_logged)
+    )
+
     target = meal_target(
         goals,
         eaten,
-        meals_left=max(1, meal_info["meals_left"])
+        meals_left=remaining_meals
     )
+
+    if meal_is_logged:
+        target = {
+            macro: max(0, value)
+            for macro, value in target.items()
+        }
 
    
     # Check whether the student requested a dessert.
     include_treat = request.args.get("include_treat") == "1"
     session["demo_include_treat"] = include_treat
 
+    if (
+        include_treat
+        and meal_info["is_open"]
+        and not lunch_items.empty
+        and not lunch_items["station"].astype(str)
+            .str.strip().str.casefold().eq("sweets").any()
+    ):
+        flash(
+            "No sweet treats match your dietary preferences "
+            "or allergen exclusions. Uncheck Add a sweet "
+            "treat to see regular plates.",
+            "warning",
+        )
 
-    # Only recommend plates when the dining hall is open.
-    if meal_info["is_open"]:
+
+    # Hide this meal's alternatives once it is logged.
+    if meal_info["is_open"] and not meal_is_logged:
         plates = recommend_plates(
             options_df=lunch_items,
             target=target,
             n=3,
-            include_treat=include_treat
+            include_treat=include_treat,
+            meal=meal_info["meal"]
         )
     else:
         plates = []
@@ -240,19 +353,7 @@ def today():
     # Keep a snapshot of the current demo recommendations.
     # compact session-safe plate snapshots.
     session["demo_current_plates"] = [
-        {
-            "items": [
-                {"name": str(item["name"])}
-                for item in plate["items"]
-            ],
-            "totals": {
-                macro: float(plate["totals"][macro])
-                for macro in (
-                    "calories", "protein_g", "carbs_g", "fat_g"
-                )
-            }
-        }
-        for plate in plates
+        snapshot_plate(plate) for plate in plates
     ]
 
     # Retrieve plates the student selected in this demo session.
@@ -303,6 +404,8 @@ def today():
         meal_is_open=meal_info["is_open"],
         sample_menu_count=len(lunch_items),
         sample_target=target,
+        target_meal=target_meal,
+        meal_is_logged=meal_is_logged,
         plates=plates,
         logged_plates=logged_plates,
         logged_totals=logged_totals,
@@ -318,22 +421,17 @@ def today():
 
 @today_routes.route("/log", methods=["POST"])
 def log_plate():
-    """Temporarily log a recommended plate in the demo session."""
+    """Confirm at most one plate per user, date and meal."""
+    username = session.get("username")
 
-    if not session.get("username"):
+    if not username:
         return redirect(url_for("home_routes.home"))
 
-    current_date = datetime.now(EASTERN).strftime(
-        "%Y-%m-%d"
-    )
-
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
     previous_date = session.get("demo_session_date")
 
-    if (
-        previous_date is not None
-        and previous_date != current_date
-    ):
-        prepare_daily_session(current_date)
+    if previous_date is not None and previous_date != date_str:
+        prepare_daily_session(date_str)
 
         flash(
             "It's a new day. Please select a fresh plate.",
@@ -342,76 +440,98 @@ def log_plate():
 
         return redirect(url_for("today_routes.today"))
 
-    plate_index = request.form.get(
-        "plate_index", type=int
+    today_url = url_for(
+        "today_routes.today",
+        include_treat=(
+            1 if session.get("demo_include_treat") else 0
+        ),
     )
 
+    active_meal = session.get("demo_active_meal")
 
-    current_plates = session.get("demo_current_plates", [])
-
-    if (
-        plate_index is None
-        or plate_index < 0
-        or plate_index >= len(current_plates)
-    ):
-        flash("Please select a valid plate.", "warning")
-        return redirect(url_for("today_routes.today"))
-
-   
-    # Check the actual plate contents, not just the option number.
-    selected_plate = current_plates[plate_index]
-    saved_plates = session.get("demo_logged_plates", [])
-
-    # Check meals already saved in SQLite today.
-    username = session["username"]
-    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    if not active_meal:
+        flash(
+            "Please load a current recommendation first.",
+            "warning",
+        )
+        return redirect(today_url)
 
     db_path = current_app.config.get(
         "DATABASE_PATH", "data/hungry_hoyas.db"
     )
 
     database_meals = get_meals(
-        username, date_str, db_path=db_path
+        username,
+        date_str,
+        db_path=db_path,
     )
 
-    already_logged = any(
-        saved["items"] == selected_plate["items"]
-        and saved["totals"] == selected_plate["totals"]
-        for saved in saved_plates + database_meals
-    )
+    session_meals = session.get("demo_logged_plates", [])
 
-    if already_logged:
-        flash("You've already logged this plate.", "warning")
-
-    else:
-        # Permanently save the selected meal in SQLite.
-        log_meal(
-            username,
-            date_str,
-            session.get("demo_active_meal") or current_meal()["meal"],
-            selected_plate["items"],
-            selected_plate["totals"],
-            db_path=db_path
+    # Block further logs for this meal before
+    # checking the selected recommendation index.
+    if meal_already_saved(
+        database_meals + session_meals,
+        active_meal,
+    ):
+        flash(
+            f"You've already logged a plate for {active_meal}. "
+            "Only one plate can be logged per meal.",
+            "warning",
         )
+        return redirect(today_url)
 
-        saved_plates.append(selected_plate)
-        session["demo_logged_plates"] = saved_plates
-
-        # Keep the older index list for compatibility.
-        logged = session.get("logged_plate_indices", [])
-        logged.append(plate_index)
-        session["logged_plate_indices"] = logged
-
-        flash("Plate added to your meal log!", "success")
-    
-
-    return redirect(
-        url_for(
-            "today_routes.today",
-            include_treat=1 if session.get("demo_include_treat") else 0
-        )
+    plate_index = request.form.get(
+        "plate_index", type=int
     )
 
+    current_plates = session.get(
+        "demo_current_plates", []
+    )
+
+    if (
+        plate_index is None
+        or not 0 <= plate_index < len(current_plates)
+    ):
+        flash(
+            "Please select a valid plate.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    selected_plate = current_plates[plate_index]
+
+    # Save the chosen meal permanently.
+    log_meal(
+        username,
+        date_str,
+        active_meal,
+        selected_plate["items"],
+        selected_plate["totals"],
+        db_path=db_path,
+    )
+
+    # Preserve its meal label in session snapshots.
+    session["demo_logged_plates"] = session_meals + [
+        {
+            "meal": active_meal,
+            "items": selected_plate["items"],
+            "totals": selected_plate["totals"],
+        }
+    ]
+
+    indices = session.get(
+        "logged_plate_indices", []
+    )
+    indices.append(plate_index)
+    session["logged_plate_indices"] = indices
+
+    flash(
+        "Plate added to your meal log!",
+        "success",
+    )
+
+    return redirect(today_url)
 
 
 @today_routes.route("/swap", methods=["POST"])
@@ -456,12 +576,26 @@ def swap():
         return redirect(url_for("home_routes.home"))
 
     meal_info = current_meal()
-    menu = get_menu(date_str)
 
-    if not current_app.testing and not menu.empty:
-        posted = published_meal_status(menu)
-        if posted is not None:
-            meal_info = posted
+    try:
+        menu, posted = load_service_menu(
+            date_str, meal_info
+        )
+
+    except Exception as error:
+        current_app.logger.warning(
+            "Unable to load menu for food swap: %s",
+            error,
+        )
+        flash(
+            "The live menu is temporarily unavailable. "
+            "Please try again.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    if posted is not None:
+        meal_info = posted
 
     if not meal_info["is_open"]:
         flash("Food swaps are unavailable right now.", "warning")

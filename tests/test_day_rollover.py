@@ -36,7 +36,7 @@ def setup_client(tmp_path, monkeypatch):
     monkeypatch.setattr(
         today_routes,
         "get_menu",
-        lambda day: pd.DataFrame(columns=MENU_COLUMNS),
+        lambda day, meal=None: pd.DataFrame(columns=MENU_COLUMNS),
     )
 
     monkeypatch.setattr(

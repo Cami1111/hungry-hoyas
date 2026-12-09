@@ -173,7 +173,7 @@ def plate_status(totals, target):
 
 
 # Generate and rank balanced food combinations.
-def recommend_plates(options_df, target, n=3, include_treat=False):
+def recommend_plates(options_df, target, n=3, include_treat=False, meal=None):
     """Return up to n balanced plates, optionally with one sweet treat."""
 
     macros = ["calories", "protein_g", "carbs_g", "fat_g"]
@@ -242,15 +242,21 @@ def recommend_plates(options_df, target, n=3, include_treat=False):
                     if carb_count > 1:
                         continue
 
-                    has_vegetable = any(
-                        food["food_group"] == "veggie"
-                        and "tbsp" not in str(
-                            food["serving_size"]
-                        ).lower()
-                        for food in side_combo
-                    )
+                    if str(meal or "").strip().lower() == "breakfast":
+                        has_required_produce = any(
+                            food["food_group"] == "fruit"
+                            for food in side_combo
+                        )
+                    else:
+                        has_required_produce = any(
+                            food["food_group"] == "veggie"
+                            and "tbsp" not in str(
+                                food["serving_size"]
+                            ).lower()
+                            for food in side_combo
+                        )
 
-                    if not has_vegetable:
+                    if not has_required_produce:
                         continue
 
                     for treat in treat_options:

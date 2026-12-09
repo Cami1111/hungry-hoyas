@@ -621,3 +621,68 @@ def test_regular_food_cannot_swap_into_sweets():
     assert replacement is not None
     assert replacement["name"] == "Fresh Pear"
     assert replacement["food_group"] == "fruit"
+
+
+def test_breakfast_uses_fruit_instead_of_vegetable():
+    """Breakfast can form a plate without vegetables."""
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "b101",
+            "name": "Nonfat Greek Yogurt",
+            "station": "Breakfast",
+            "serving_size": "1 cup",
+            "calories": 130,
+            "protein_g": 18,
+            "carbs_g": 8,
+            "fat_g": 2,
+        },
+        {
+            "recipe_id": "b102",
+            "name": "Fresh Apple",
+            "station": "Fruit",
+            "serving_size": "1 each",
+            "calories": 95,
+            "protein_g": 0,
+            "carbs_g": 25,
+            "fat_g": 0,
+        },
+        {
+            "recipe_id": "b103",
+            "name": "Plain Bagel",
+            "station": "Breakfast",
+            "serving_size": "1 each",
+            "calories": 250,
+            "protein_g": 9,
+            "carbs_g": 50,
+            "fat_g": 2,
+        },
+    ])
+
+    target = {
+        "calories": 650,
+        "protein_g": 37,
+        "carbs_g": 85,
+        "fat_g": 18,
+    }
+
+    breakfast = recommend_plates(
+        menu, target, n=1, meal="Breakfast"
+    )
+
+    assert len(breakfast) == 1
+
+    groups = [
+        food["food_group"]
+        for food in breakfast[0]["items"]
+    ]
+
+    assert groups.count("protein") == 1
+    assert "fruit" in groups
+    assert groups.count("carb") <= 1
+
+    # The normal vegetable requirement remains intact.
+    lunch = recommend_plates(
+        menu, target, n=1, meal="Lunch"
+    )
+
+    assert lunch == []

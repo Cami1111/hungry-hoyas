@@ -136,10 +136,17 @@
                 </div>
             {% endif %}
 
-            {% if meal_is_open %}
+            {% if meal_is_open and target_meal %}
             <h2 class="hh-target-heading">
-                Target for {{ sample_meal }}
+                Target for {{ target_meal }}
             </h2>
+
+            {% if meal_is_logged %}
+            <p class="hh-panel-subheading">
+                Your {{ sample_meal|lower }} is logged.
+                This is your estimated target for the next meal.
+            </p>
+            {% endif %}
 
             <div class="hh-target-grid">
                 <div class="hh-target-stat">
@@ -168,8 +175,12 @@
             </h2>
 
             <p class="hh-panel-subheading">
-                Meal targets and recommendations will update
-                when Leo's is serving the next meal.
+                {% if meal_is_logged %}
+                    You have finished the scheduled meals for today.
+                {% else %}
+                    Meal targets and recommendations will update
+                    when Leo's is serving the next meal.
+                {% endif %}
             </p>
             {% endif %}
         </article>
@@ -181,14 +192,16 @@
 
         <div class="hh-recommendations-heading">
             <h2>
-                {% if meal_is_open %}
+                {% if meal_is_logged %}
+                    {{ sample_meal }} already logged
+                {% elif meal_is_open %}
                     Your top 3 {{ sample_meal|lower }} plates
                 {% else %}
                     Recommendations resume when Leo's opens
                 {% endif %}
             </h2>
 
-            {% if meal_is_open %}
+            {% if meal_is_open and not meal_is_logged %}
             <form action="{{ url_for('today_routes.today') }}"
                   method="GET"
                   class="hh-treat-form">
@@ -347,7 +360,8 @@
                                 <!-- Log selected plate -->
                                 <form action="{{ url_for('today_routes.log_plate') }}"
                                       method="POST"
-                                      class="hh-log-form">
+                                      class="hh-log-form"
+                                      onsubmit="const button = this.querySelector('button'); button.disabled = true; button.textContent = 'Logging...';">
 
                                     <input type="hidden"
                                            name="plate_index"
@@ -409,8 +423,10 @@
                 </div>
 
                 <p>
-                    Each plate has 1 protein, at most 1 carb and at least
-                    1 vegetable, and follows your saved diet and allergens.
+                    Breakfast plates have 1 protein, at least 1 fruit,
+                    and at most 1 carb. Other meals have 1 protein,
+                    at least 1 vegetable, and at most 1 carb.
+                    All plates follow your saved diet and allergens.
                     A sweet treat adds one item from the Sweets station.
                     If a dish isn't being served, tap its swap icon to get
                     the closest match on today's menu in the same food group.
@@ -425,6 +441,18 @@
             </div>
 
         
+{% elif meal_is_logged %}
+
+    <div class="hh-empty-state" role="status">
+        <strong>{{ sample_meal }} already logged.</strong>
+        You can log one plate per meal.
+
+        {% if target_meal %}
+            Your next recommendations will appear during
+            {{ target_meal|lower }} service.
+        {% endif %}
+    </div>
+
 {% elif not meal_is_open %}
 
     <div class="hh-empty-state" role="status">
