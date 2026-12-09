@@ -1,194 +1,384 @@
 
 {% extends "bootstrap_layout.html" %}
-
 {% block content %}
 
+<div class="hh-mission">
 
-<!-- Mission heading matching approved UI drafts -->
-<div class="row align-items-center g-4 py-4 mb-4">
+    <!-- Mission introduction -->
+    <header class="hh-mission-hero">
 
-    <div class="col-md-auto text-center">
-        <img
-            src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
-            alt="HungryHoyas bulldog logo"
-            class="img-fluid"
-            style="width: 165px; height: auto;"
-        >
-    </div>
+        <img src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
+             alt="HungryHoyas bulldog logo"
+             class="hh-mission-hero-logo">
 
-    <div class="col-md">
+        <div>
+            <p class="hh-mission-eyebrow">
+                OUR MISSION
+            </p>
 
-        <p class="text-uppercase fw-semibold mb-2"
-           style="font-size: 0.85rem;
-                  letter-spacing: 0.1em;
-                  color: #0f4b86;">
-            Our Mission
-        </p>
+            <h1>
+                Make eating well at Leo's easy
+            </h1>
 
-        <h1 class="display-5 fw-bold mb-3">
-            Make eating well at Leo's easy
-        </h1>
-
-        <p class="lead text-muted mb-0">
-            HungryHoyas reads The Table's daily menu
-            and nutrition facts and builds plates
-            that fit your goals.
-        </p>
-
-    </div>
-
-</div>
-
-
-
-<!-- Three mission cards matching approved UI drafts -->
-<div class="row g-4 my-4">
-
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-3">
-                Healthy eating, simplified
-            </h3>
-            <p class="text-muted mb-0">
-                Every item at The Table already has nutrition
-                facts. We turn them into a plate you can
-                actually walk up and get.
+            <p class="hh-mission-description">
+                HungryHoyas reads The Table's daily menu
+                and nutrition facts and builds plates
+                that fit your goals.
             </p>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-3">
-                Less decision fatigue, better choices
-            </h3>
-            <p class="text-muted mb-0">
+    </header>
+
+    <!-- Three mission cards -->
+    <section class="hh-mission-cards"
+             aria-label="Why HungryHoyas exists">
+
+        <article class="hh-mission-card">
+            <h2>Healthy eating, simplified</h2>
+
+            <p>
+                Every item at The Table already has nutrition facts.
+                We turn them into a plate you can actually
+                walk up and get.
+            </p>
+        </article>
+
+        <article class="hh-mission-card">
+            <h2>Less decision fatigue, better choices</h2>
+
+            <p>
                 No more adding up macros in line.
                 Pick your meal and we show three
                 balanced options.
             </p>
-        </div>
-    </div>
+        </article>
 
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-3">
-                Built for Hoyas, by Hoyas
-            </h3>
-            <p class="text-muted mb-0">
+        <article class="hh-mission-card">
+            <h2>Built for Hoyas, by Hoyas</h2>
+
+            <p>
                 Made by Georgetown students who eat
                 at Leo's, for anyone with a goal,
                 a diet or an allergy.
             </p>
-        </div>
-    </div>
+        </article>
 
-</div>
+    </section>
 
+    <!-- How it works -->
+    <section class="hh-mission-how"
+             aria-labelledby="hh-mission-how-title">
 
+        <h2 id="hh-mission-how-title">
+            How it works
+        </h2>
 
-<!-- How it works: matching approved UI draft -->
-<div class="rounded-4 p-4 p-md-5 my-5"
-     style="background-color: #eaf1f8;">
+        <div class="hh-mission-steps">
 
-    <h2 class="h4 fw-bold mb-4">How it works</h2>
+            <div class="hh-mission-step">
 
-    <div class="row g-4">
-
-        <!-- Step 1 -->
-        <div class="col-md-4">
-            <div class="d-flex align-items-start gap-3">
-                <span class="rounded-circle text-white fw-bold d-flex
-                             align-items-center justify-content-center flex-shrink-0"
-                      style="width: 36px; height: 36px;
-                             background-color: #0f4b86;">
+                <span class="hh-mission-number"
+                      aria-hidden="true">
                     1
                 </span>
 
                 <div>
-                    <h3 class="h6 fw-bold mb-2">Tell us your goals</h3>
-                    <p class="text-muted mb-0">
-                        Enter your macros, or let us estimate
-                        them from your height, weight, activity
-                        and goal.
+                    <h3>Tell us your goals</h3>
+
+                    <p>
+                        Enter your macros, or let us
+                        estimate them from your height,
+                        weight, activity and goal.
                     </p>
                 </div>
-            </div>
-        </div>
 
-        <!-- Step 2 -->
-        <div class="col-md-4">
-            <div class="d-flex align-items-start gap-3">
-                <span class="rounded-circle text-white fw-bold d-flex
-                             align-items-center justify-content-center flex-shrink-0"
-                      style="width: 36px; height: 36px;
-                             background-color: #0f4b86;">
+            </div>
+
+            <div class="hh-mission-step">
+
+                <span class="hh-mission-number"
+                      aria-hidden="true">
                     2
                 </span>
 
                 <div>
-                    <h3 class="h6 fw-bold mb-2">Pick your meal</h3>
-                    <p class="text-muted mb-0">
-                        Explore the current meal at The Table,
+                    <h3>Pick your meal</h3>
+
+                    <p>
+                        Check the current meal at The Table,
                         with your saved diet and allergens
                         taken into account.
                     </p>
                 </div>
-            </div>
-        </div>
 
-        <!-- Step 3 -->
-        <div class="col-md-4">
-            <div class="d-flex align-items-start gap-3">
-                <span class="rounded-circle text-white fw-bold d-flex
-                             align-items-center justify-content-center flex-shrink-0"
-                      style="width: 36px; height: 36px;
-                             background-color: #0f4b86;">
+            </div>
+
+            <div class="hh-mission-step">
+
+                <span class="hh-mission-number"
+                      aria-hidden="true">
                     3
                 </span>
 
                 <div>
-                    <h3 class="h6 fw-bold mb-2">Get 3 plates</h3>
-                    <p class="text-muted mb-0">
-                        We score balanced combinations
-                        on the menu and show up to three
-                        of the closest matches.
+                    <h3>Get 3 plates</h3>
+
+                    <p>
+                        We score every balanced combination
+                        on the menu and show the closest matches.
                     </p>
                 </div>
+
             </div>
+
         </div>
+    </section>
 
-    </div>
-</div>
+    <!-- Credits and CTA -->
+    <footer class="hh-mission-credits">
 
+        <p>
+            Built by Camille Espinos and Yanelvis Gomez.
+            Based on the HungryHoyas prototype from the
+            WeCode x MLH hackathon, co-built by
+            Camille Espinos and Jesse Najera.
+        </p>
 
-<!-- Mission credits and CTA matching approved UI draft -->
-<div class="text-center mt-4 mb-5">
+        <p>
+            Menu and nutrition data from
+            <a href="https://www.hoyaeats.com/"
+               target="_blank"
+               rel="noopener noreferrer">
+                Hoya Hospitality
+            </a>.
+            Not affiliated with Georgetown Dining.
+        </p>
 
-    <p class="small text-muted mb-2">
-        Built by Camille Espinos and Yanelvis Gomez.
-        Based on the HungryHoyas prototype from the
-        WeCode x MLH hackathon, co-built by
-        Camille Espinos and Jesse Najera.
-    </p>
+        <a class="hh-mission-cta"
+           href="{{ url_for('today_routes.today') if session.get('username') else url_for('profile_routes.profile') }}">
+            Plan my meal
+        </a>
 
-    <p class="small text-muted mb-4">
-    Menu and nutrition data from
-    <a href="https://www.hoyaeats.com/"
-       target="_blank"
-       rel="noopener noreferrer"
-       class="text-decoration-underline">
-        Hoya Hospitality
-    </a>.
-    Not affiliated with Georgetown Dining.
-</p>
-
-    <a href="{{ url_for('today_routes.today') if session.get('username') else url_for('profile_routes.profile') }}"
-       class="btn btn-primary px-4 py-2">
-        Plan my meal
-    </a>
+    </footer>
 
 </div>
 
+<style>
+body:has(.hh-mission) main.container {
+    max-width: none;
+    padding: 0 24px !important;
+}
+
+.hh-mission {
+    max-width: 1072px;
+    margin: 0 auto;
+    padding: 53px 0 66px;
+}
+
+.hh-mission-hero {
+    display: flex;
+    align-items: center;
+    gap: 31px;
+    margin-bottom: 40px;
+}
+
+.hh-mission-hero-logo {
+    width: 156px;
+    height: 156px;
+    object-fit: contain;
+    flex: none;
+    background: white;
+}
+
+.hh-mission-eyebrow {
+    margin: 0 0 8px;
+    color: #15538b;
+    font-size: 14px;
+    letter-spacing: .085em;
+    font-weight: 800;
+}
+
+.hh-mission-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(33px, 3.6vw, 43px);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -.035em;
+}
+
+.hh-mission-description {
+    color: #56697f;
+    font-size: 17px;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.hh-mission-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 38px;
+}
+
+.hh-mission-card {
+    padding: 23px 23px 25px;
+    background: #fff;
+    border: 1px solid #e1e8ef;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(24, 46, 70, .035);
+    min-height: 173px;
+}
+
+.hh-mission-card h2 {
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+
+.hh-mission-card p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #596b80;
+    margin: 0;
+}
+
+.hh-mission-how {
+    background: #eaf1f8;
+    border-radius: 20px;
+    padding: 27px 27px 29px;
+}
+
+.hh-mission-how > h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 18px;
+}
+
+.hh-mission-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.hh-mission-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.hh-mission-number {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: #15538b;
+    color: white;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.hh-mission-step h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 2px 0 6px;
+}
+
+.hh-mission-step p {
+    color: #566b82;
+    font-size: 13.5px;
+    line-height: 1.52;
+    margin: 0;
+}
+
+.hh-mission-credits {
+    margin-top: 38px;
+    border-top: 1px solid #e2e8ef;
+    padding-top: 19px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #556a7f;
+}
+
+.hh-mission-credits p {
+    margin: 0 0 5px;
+}
+
+.hh-mission-credits a:not(.hh-mission-cta) {
+    color: #15538b;
+    text-decoration: underline;
+}
+
+.hh-mission-cta {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 13px 25px;
+    border-radius: 11px;
+    background: #15538b;
+    color: white;
+    font-size: 14px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.hh-mission-cta:hover {
+    background: #0c3a64;
+    color: white;
+}
+
+@media (max-width: 800px) {
+    .hh-mission {
+        padding-top: 36px;
+    }
+
+    .hh-mission-hero-logo {
+        width: 118px;
+        height: 118px;
+    }
+
+    .hh-mission-cards {
+        gap: 12px;
+    }
+
+    .hh-mission-card {
+        padding: 18px;
+    }
+
+    .hh-mission-card h2 {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 620px) {
+    .hh-mission-hero {
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .hh-mission-hero-logo {
+        width: 83px;
+        height: 83px;
+    }
+
+    .hh-mission-hero h1 {
+        font-size: 30px;
+    }
+
+    .hh-mission-description {
+        font-size: 15px;
+    }
+
+    .hh-mission-cards,
+    .hh-mission-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .hh-mission-card {
+        min-height: 0;
+    }
+}
+</style>
 
 {% endblock %}
