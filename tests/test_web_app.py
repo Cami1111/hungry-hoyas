@@ -1,3 +1,6 @@
+
+from http import client
+
 import pytest
 
 from web_app import create_app
@@ -51,6 +54,7 @@ def sample_profile_for_demo_today(monkeypatch):
         "web_app.routes.today_routes.get_meals",
         lookup_meals
     )
+
     from app.db import log_meal as real_log_meal
 
     def save_test_meal(
@@ -74,6 +78,7 @@ def sample_profile_for_demo_today(monkeypatch):
         save_test_meal
     )
 
+
 @pytest.fixture(autouse=True)
 def sample_menu_and_meal_for_today(monkeypatch):
     """Keep Today tests independent of live menus and time."""
@@ -85,7 +90,6 @@ def sample_menu_and_meal_for_today(monkeypatch):
         / "fixtures"
         / "menu_2026-11-30.csv"
     )
-
 
     def fake_get_menu(date_str):
         """Return sample menu data instead of fetching online."""
@@ -103,6 +107,7 @@ def sample_menu_and_meal_for_today(monkeypatch):
             "meals_left": 2,
             "next_meal": "Dinner"
         }
+
     monkeypatch.setattr(
         "web_app.routes.today_routes.get_menu",
         fake_get_menu
@@ -111,7 +116,6 @@ def sample_menu_and_meal_for_today(monkeypatch):
         "web_app.routes.today_routes.current_meal",
         fake_current_meal
     )
-
 
 
 def test_homepage_loads():
@@ -127,7 +131,7 @@ def test_homepage_loads():
     assert b"HungryHoyas" in response.data
 
 
-#using pytest.raises to check missing configuration.
+# using pytest.raises to check missing configuration.
 def test_secret_key_is_required():
     """Check that the app requires a configured secret key."""
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
@@ -151,8 +155,6 @@ def test_mission_page():
 
     assert response.status_code == 200
     assert b"Our Mission" in response.data
-
-
 
 
 def test_profile_submission(tmp_path):
@@ -202,7 +204,6 @@ def test_profile_submission(tmp_path):
 
     with client.session_transaction() as user_session:
         assert user_session["username"] == "teststudent"
-
 
 
 def test_profile_calculated_goals(tmp_path):
@@ -260,7 +261,6 @@ def test_profile_calculated_goals(tmp_path):
 
     with client.session_transaction() as user_session:
         assert user_session["username"] == "calculatedstudent"
-
 
 
 def test_profile_duplicate_username(tmp_path):
@@ -375,8 +375,6 @@ def test_today_uses_saved_profile(tmp_path):
     assert filter_mock.call_args.kwargs["avoid"] == ["milk", "egg"]
 
 
-
-
 def test_today_page():
     """Check that the Today page requires a signed-in user."""
     from web_app import create_app
@@ -402,7 +400,6 @@ def test_today_page():
     assert response.status_code == 200
     assert b"Your Today Dashboard" in response.data
     assert b"Welcome back, teststudent!" in response.data
-
 
 
 def test_today_recommendation_cards():
@@ -478,7 +475,6 @@ def test_today_recommendation_cards():
     assert b"No balanced plates could be built" in response.data
 
 
-
 def test_login_existing_student(tmp_path):
     """Check that existing students can log in using SQLite."""
     from app.db import create_user, init_db
@@ -534,7 +530,6 @@ def test_login_existing_student(tmp_path):
         assert user_session["username"] == "teststudent"
 
 
-
 def test_demo_meal_logging():
     """Check that a demo plate can be logged only once."""
     from web_app import create_app
@@ -584,7 +579,6 @@ def test_demo_meal_logging():
     )
 
     assert b"already logged this plate" in response.data
-
 
 
 def test_demo_daily_progress():
@@ -640,7 +634,6 @@ def test_demo_daily_progress():
     assert page.count("20% of daily goal") == 4
 
 
-
 def test_logout():
     """Check that logout clears the student's demo session."""
     from web_app import create_app
@@ -676,8 +669,6 @@ def test_logout():
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
-
-
 
 
 def test_logged_plate_stays_saved():
@@ -768,8 +759,6 @@ def test_logged_plate_stays_saved():
 
         assert saved[0]["items"][0]["name"] == "Original Chicken"
         assert saved[0]["totals"]["calories"] == 440
-
-
 
 
 def test_sweet_treat_logging():
@@ -970,7 +959,6 @@ def test_today_target_uses_logged_meals():
     assert "<h3>28g</h3>" in page
 
 
-
 def test_today_displays_saved_sqlite_meals(tmp_path):
     """Check saved database meals appear on the Today dashboard."""
     from datetime import datetime
@@ -1102,9 +1090,8 @@ def test_meal_persists_after_logout(tmp_path):
     )) == 1
 
 
-
 def test_today_food_swap():
-    """Check swapping a food updates the plate and nutrition."""
+    """Check swapping a food via POST updates the plate and nutrition."""
     from unittest.mock import patch
 
     app = create_app({
@@ -1117,7 +1104,7 @@ def test_today_food_swap():
     with client.session_transaction() as user_session:
         user_session["username"] = "teststudent"
 
-    # Capture the original recommendation.
+    # Load and capture the original recommendation.
     response = client.get("/today")
     assert response.status_code == 200
 
@@ -1132,29 +1119,35 @@ def test_today_food_swap():
         replacement["calories"] = float(item["calories"]) + 50
         return replacement
 
-    # Swap the first food in Option 1.
+    # POST the swap, then follow the redirect back to /today.
     with patch(
         "web_app.routes.today_routes.find_swap",
         side_effect=fake_swap
     ):
-        response = client.get(
-            "/today?swap_plate=0&swap_item=0"
+        response = client.post(
+            "/swap",
+            data={
+                "swap_plate": "0",
+                "swap_item": "0",
+                "include_treat": "0",
+            },
+            follow_redirects=True,
         )
 
     assert response.status_code == 200
     assert b"Food swapped successfully!" in response.data
     assert b"Test Swap Chicken" in response.data
 
-    # Verify the updated plate is stored in the session.
+    # Verify the updated plate and nutrition totals were saved.
     with client.session_transaction() as user_session:
         updated = user_session["demo_current_plates"][0]
 
-        assert updated["items"][0]["name"] == "Test Swap Chicken"
-        assert updated["totals"]["calories"] == original_calories + 50
+    assert updated["items"][0]["name"] == "Test Swap Chicken"
+    assert updated["totals"]["calories"] == original_calories + 50
 
 
 def test_multiple_food_swaps_persist():
-    """Check a second swap does not undo the first."""
+    """Check a second POST swap does not undo the first."""
     from unittest.mock import patch
 
     app = create_app({
@@ -1173,29 +1166,51 @@ def test_multiple_food_swaps_persist():
         replacement["name"] = "Swapped " + item["name"]
         return replacement
 
+    # The POST route needs recommendations already stored in the session.
+    response = client.get("/today")
+    assert response.status_code == 200
+
     with patch(
         "web_app.routes.today_routes.find_swap",
         side_effect=fake_swap
     ):
-        # Swap the first food.
-        response = client.get("/today?swap_plate=0&swap_item=0")
+        # Swap the first food on the first plate.
+        response = client.post(
+            "/swap",
+            data={
+                "swap_plate": "0",
+                "swap_item": "0",
+                "include_treat": "0",
+            },
+            follow_redirects=True,
+        )
         assert response.status_code == 200
+        assert b"Food swapped successfully!" in response.data
 
         with client.session_transaction() as user_session:
             first_name = user_session["demo_current_plates"][0]["items"][0]["name"]
 
         assert first_name.startswith("Swapped ")
 
-        # Swap a second food in the same plate.
-        response = client.get("/today?swap_plate=0&swap_item=1")
+        # Swap a different food on the same plate.
+        response = client.post(
+            "/swap",
+            data={
+                "swap_plate": "0",
+                "swap_item": "1",
+                "include_treat": "0",
+            },
+            follow_redirects=True,
+        )
         assert response.status_code == 200
+        assert b"Food swapped successfully!" in response.data
 
+    # The first replacement should still be present after the second swap.
     with client.session_transaction() as user_session:
         items = user_session["demo_current_plates"][0]["items"]
 
     assert items[0]["name"] == first_name
     assert items[1]["name"].startswith("Swapped ")
-
 
 
 def test_edit_profile_updates_existing_user(tmp_path):

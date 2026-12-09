@@ -287,15 +287,21 @@
                                                     {{ item['serving_size'] }}
                                                 </span>
 
-                                                <a href="{{ url_for('today_routes.today', swap_plate=plate_index, swap_item=loop.index0, include_treat=1 if include_treat else 0) }}"
-                                                   class="hh-swap"
-                                                   aria-label="Swap this item: {{ item['name'] }}"
-                                                   title="Swap this item">
-                                                    ⇄
-                                                    <span class="visually-hidden">
-                                                        Swap this item
-                                                    </span>
-                                                </a>
+                                                
+<form action="{{ url_for('today_routes.swap') }}" method="POST">
+    <input type="hidden" name="swap_plate" value="{{ plate_index }}">
+    <input type="hidden" name="swap_item" value="{{ loop.index0 }}">
+    <input type="hidden" name="include_treat" value="{{ 1 if include_treat else 0 }}">
+
+    <button type="submit"
+            class="hh-swap"
+            aria-label="Swap this item: {{ item['name'] }}"
+            title="Swap this item">
+        ⇄
+        <span class="visually-hidden">Swap this item</span>
+    </button>
+</form>
+
                                             </div>
 
                                         </div>

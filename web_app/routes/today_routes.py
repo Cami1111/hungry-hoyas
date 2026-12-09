@@ -1,4 +1,3 @@
-
 """Today page routes for HungryHoyas."""
 
 from datetime import datetime
@@ -220,57 +219,7 @@ def today():
                 plate["totals"], target
             )
 
-    # swap an item in a recommended plate.
-    swap_plate = request.args.get("swap_plate", type=int)
-    swap_item = request.args.get("swap_item", type=int)
-
-    if (
-        swap_plate is not None
-        and swap_item is not None
-        and 0 <= swap_plate < len(plates)
-        and 0 <= swap_item < len(plates[swap_plate]["items"])
-    ):
-        plate = plates[swap_plate]
-        original = plate["items"][swap_item]
-
-        replacement = find_swap(
-            original,
-            lunch_items,
-            [item["name"] for item in plate["items"]]
-        )
-
-        if replacement is not None:
-            plate["items"][swap_item] = replacement
-
-            for macro in (
-                "calories", "protein_g", "carbs_g", "fat_g"
-            ):
-                plate["totals"][macro] = sum(
-                    item[macro] for item in plate["items"]
-                )
-
-            plate["status"] = plate_status(
-                plate["totals"], target
-            )
-                        # Remember this replacement for the next page load.
-            stored_item = {
-                "recipe_id": str(replacement.get("recipe_id", replacement.get("name", ""))),
-                "name": str(replacement["name"]),
-                "station": str(replacement["station"]),
-                "serving_size": str(replacement["serving_size"]),
-                "food_group": str(replacement.get("food_group", ""))
-            }
-
-            for macro in (
-                "calories", "protein_g", "carbs_g", "fat_g"
-            ):
-                stored_item[macro] = float(replacement[macro])
-
-            swap_choices[f"{swap_plate}:{swap_item}"] = stored_item
-            session["demo_swap_choices"] = swap_choices
-            flash("Food swapped successfully!", "success")
-        else:
-            flash("No similar food is available.", "warning")
+    
 
 
     # Remember how many demo plates can be selected.
@@ -307,7 +256,7 @@ def today():
     ]
 
     # Retrieve plates the student selected in this demo session.
-    
+     
     # Read saved plate snapshots instead of current recommendations.
     logged_plates = session.get("demo_logged_plates")
 
@@ -463,3 +412,105 @@ def log_plate():
         )
     )
 
+
+
+@today_routes.route("/swap", methods=["POST"])
+def swap():
+    """Swap a plate item with a POST request, then return to Today."""
+    if not session.get("username"):
+        return redirect(url_for("home_routes.home"))
+
+    include_treat = request.form.get("include_treat") == "1"
+    plate_index = request.form.get("swap_plate", type=int)
+    item_index = request.form.get("swap_item", type=int)
+
+    today_url = url_for(
+        "today_routes.today",
+        include_treat=1 if include_treat else 0,
+    )
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    prepare_daily_session(date_str)
+
+    plate_ids = session.get("demo_swap_item_ids", [])
+    current_plates = session.get("demo_current_plates", [])
+
+    if (
+        plate_index is None
+        or item_index is None
+        or not 0 <= plate_index < len(plate_ids)
+        or not 0 <= plate_index < len(current_plates)
+        or not 0 <= item_index < len(plate_ids[plate_index])
+        or not 0 <= item_index < len(current_plates[plate_index]["items"])
+    ):
+        flash("Please select a valid food item.", "warning")
+        return redirect(today_url)
+
+    db_path = current_app.config.get(
+        "DATABASE_PATH", "data/hungry_hoyas.db"
+    )
+    user = get_user(session["username"], db_path=db_path)
+
+    if user is None:
+        session.clear()
+        return redirect(url_for("home_routes.home"))
+
+    meal_info = current_meal()
+    menu = get_menu(date_str)
+
+    if not current_app.testing and not menu.empty:
+        posted = published_meal_status(menu)
+        if posted is not None:
+            meal_info = posted
+
+    if not meal_info["is_open"]:
+        flash("Food swaps are unavailable right now.", "warning")
+        return redirect(today_url)
+
+    options = filter_menu(
+        menu_df=menu,
+        meal=meal_info["meal"],
+        diet=user["diet"],
+        avoid=user["avoid"],
+    )
+
+    recipe_id = plate_ids[plate_index][item_index]
+    matches = options[
+        options["recipe_id"].astype(str) == str(recipe_id)
+    ]
+
+    if matches.empty:
+        flash("This food item is no longer available.", "warning")
+        return redirect(today_url)
+
+    original = matches.iloc[0].to_dict()
+    plate_names = [
+        item["name"]
+        for item in current_plates[plate_index]["items"]
+    ]
+
+    replacement = find_swap(original, options, plate_names)
+
+    if replacement is None:
+        flash("No similar food is available.", "warning")
+        return redirect(today_url)
+
+    stored_item = {
+        "recipe_id": str(
+            replacement.get("recipe_id", replacement.get("name", ""))
+        ),
+        "name": str(replacement["name"]),
+        "station": str(replacement["station"]),
+        "serving_size": str(replacement["serving_size"]),
+        "food_group": str(replacement.get("food_group", "")),
+    }
+
+    for macro in ("calories", "protein_g", "carbs_g", "fat_g"):
+        stored_item[macro] = float(replacement[macro])
+
+    swap_choices = session.get("demo_swap_choices", {})
+    swap_choices[f"{plate_index}:{item_index}"] = stored_item
+    session["demo_swap_choices"] = swap_choices
+
+    flash("Food swapped successfully!", "success")
+    return redirect(today_url)
