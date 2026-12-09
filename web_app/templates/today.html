@@ -2,450 +2,1342 @@
 {% extends "bootstrap_layout.html" %}
 
 {% block content %}
+<!-- HungryHoyas Today: approved UI Drafts, pages 3-4 -->
+<div class="hh-today">
 
-<!-- Welcome section -->
-<div class="mb-5">
-    <h1 class="fw-bold">Your Today Dashboard</h1>
-
-    <p class="lead">
-        Welcome back, {{ username }}!
-    </p>
-
-    <p class="text-muted">
-        Let's build a balanced plate at The Table at Leo's.
-    </p>
-</div>
-
-<!-- Nutrition progress -->
-<div class="row g-4 mb-5">
-
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-
-            <h2>Today So Far</h2>
-
-<!-- Demo daily nutrition progress -->
-<h3 class="h6 fw-bold mt-4 mb-3">
-    Your Daily Progress
-</h3>
-
-{% for macro, label, unit in [
-    ("calories", "Calories", "cal"),
-    ("protein_g", "Protein", "g"),
-    ("carbs_g", "Carbs", "g"),
-    ("fat_g", "Fat", "g")
-] %}
-
-    {% set total = logged_totals[macro] %}
-    {% set goal = daily_goals[macro] %}
-    {% set percent = (total / goal * 100) if goal > 0 else 0 %}
-    {% set bar_width = [percent, 100] | min %}
-
-    <div class="mb-3">
-
-        <div class="d-flex justify-content-between mb-1">
-            <span class="small fw-semibold">{{ label }}</span>
-
-            <span class="small text-muted">
-                {{ total|round|int }} {{ unit }} /
-                {{ goal|round|int }} {{ unit }}
-            </span>
+    <header class="hh-welcome">
+        <div class="hh-meta" id="hh-live-meta">
+            TODAY · {{ sample_meal|upper }}{% if meal_is_open %} IS OPEN{% else %} IS CLOSED{% endif %}
         </div>
 
-        <div class="progress" style="height: 10px;">
-            <div class="progress-bar"
-                 role="progressbar"
-                 aria-label="{{ label }} progress"
-                 aria-valuenow="{{ bar_width|round|int }}"
-                 aria-valuemin="0"
-                 aria-valuemax="100"
-                 style="width: {{ bar_width }}%;">
+        <div class="hh-welcome-row">
+            <div>
+                <h1 id="hh-greeting">Good day, {{ username }}</h1>
+                <span class="visually-hidden">Your Today Dashboard</span>
+                <span class="visually-hidden">Welcome back, {{ username }}!</span>
             </div>
+
+            <a class="hh-edit-profile"
+               href="{{ url_for('profile_routes.profile') }}">
+                Edit my profile
+            </a>
         </div>
+    </header>
 
-        <p class="small text-muted mt-1">
-            {{ percent|round|int }}% of daily goal
-        </p>
+    <!-- Nutrition progress and saved meals -->
+    <section class="hh-overview"
+             aria-label="Nutrition progress and meal targets">
 
-    </div>
+        <article class="hh-progress-panel">
+            <h2>Today so far</h2>
+            <p class="hh-panel-subheading">
+                Eaten vs. your daily goals
+            </p>
 
-{% endfor %}
+            {% for macro, label, unit in [
+                ('calories', 'Calories', 'cal'),
+                ('protein_g', 'Protein', 'g'),
+                ('carbs_g', 'Carbs', 'g'),
+                ('fat_g', 'Fat', 'g')
+            ] %}
 
-<p class="small text-muted mt-3">
-    Demo progress based only on plates logged in this session.
-</p>
+                {% set total = logged_totals[macro] %}
+                {% set goal = daily_goals[macro] %}
+                {% set percent = (total / goal * 100) if goal > 0 else 0 %}
+                {% set bar_width = [percent, 100] | min %}
 
+                <div class="hh-progress-item">
+                    <div class="hh-progress-labels">
+                        <strong>{{ label }}</strong>
+                        <span>
+                            <span class="hh-progress-short">
+                                {{ total|round|int }} / {{ goal|round|int }} ·
+                                <b>{{ percent|round|int }}%</b>
+                            </span>
+                            <span class="visually-hidden">
+                                {{ total|round|int }} {{ unit }} /
+                                {{ goal|round|int }} {{ unit }}
+                            </span>
+                        </span>
+                    </div>
 
-            
-{% if logged_plates %}
+                    <div class="hh-progress-track"
+                         role="progressbar"
+                         aria-label="{{ label }} progress"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="{{ bar_width|round|int }}">
+                        <span style="width: {{ bar_width }}%;"></span>
+                    </div>
 
-    <p class="small text-muted">
-        Your demo meal log (not permanently saved).
-    </p>
-
-    {% for plate in logged_plates %}
-
-    <div class="border-top pt-3 mt-3">
-
-        <h3 class="h6 fw-bold">
-            Logged Plate {{ loop.index }}
-        </h3>
-
-        {% for item in plate['items'] %}
-        <p class="small mb-1">
-            {{ item['name'] }}
-        </p>
-        {% endfor %}
-
-        <p class="fw-semibold mt-3 mb-1">
-            {{ plate['totals']['calories']|round|int }}
-            calories
-        </p>
-
-        <p class="small text-muted">
-            {{ plate['totals']['protein_g']|round|int }}g protein |
-            {{ plate['totals']['carbs_g']|round|int }}g carbs |
-            {{ plate['totals']['fat_g']|round|int }}g fat
-        </p>
-
-    </div>
-
-    {% endfor %}
-
-{% else %}
-
-    <p class="text-muted">
-        No meals logged yet.
-        Choose a recommended plate and click
-        "I'm eating this" to get started.
-    </p>
-
-{% endif %}
-
-
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-
-            <h2>Your Meal Target</h2>
-
-            
-<p class="small text-muted">
-    {{ sample_meal }} target based on your remaining daily goals
-</p>
-
-<div class="row g-3 mt-2">
-    <div class="col-6">
-        <h3>{{ sample_target.calories }}</h3>
-        <p class="text-muted">Calories</p>
-    </div>
-
-    <div class="col-6">
-        <h3>{{ sample_target.protein_g }}g</h3>
-        <p class="text-muted">Protein</p>
-    </div>
-
-    <div class="col-6">
-        <h3>{{ sample_target.carbs_g }}g</h3>
-        <p class="text-muted">Carbs</p>
-    </div>
-
-    <div class="col-6">
-        <h3>{{ sample_target.fat_g }}g</h3>
-        <p class="text-muted">Fat</p>
-    </div>
-</div>
-
-
-        </div>
-    </div>
-
-</div>
-
-<!-- Recommended plates -->
-<div class="mb-4">
-    <h2 class="fw-bold">Recommended Plates</h2>
-
-    <p class="text-muted">
-        Explore balanced meal recommendations
-        based on your nutrition goals.
-    </p>
-</div>
-
-
-
-<!-- Sweet Treat option -->
-<div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
-
-    <form action="{{ url_for('today_routes.today') }}"
-          method="GET">
-
-        <div class="form-check form-switch">
-
-            <!-- came from ChatGPT: auto-submit when switch changes -->
-            <input class="form-check-input"
-                   type="checkbox"
-                   id="include-treat"
-                   name="include_treat"
-                   value="1"
-                   {% if include_treat %}checked{% endif %}
-                   onchange="this.form.submit()">
-
-            <label class="form-check-label fw-semibold"
-                   for="include-treat">
-                Add a sweet treat
-            </label>
-
-        </div>
-
-    </form>
-
-    <p class="small text-muted mt-2 mb-0">
-        Include a dessert in your recommended plates.
-        Nutrition totals will account for the treat.
-    </p>
-
-</div>
-
-
-<!-- Current dining hall menu -->
-<p class="small text-muted mb-4">
-    {{ sample_menu_count }} {{ sample_meal }} options
-    match your dietary preferences.
-</p>
-
-{% if plates %}
-<!--carousel navigation buttons -->
-<div class="d-flex justify-content-end gap-2 mb-3">
-
-    <button type="button"
-            class="btn btn-outline-primary"
-            aria-label="Previous plate"
-            onclick="moveCarousel(-1)">
-        ← Previous
-    </button>
-
-    <button type="button"
-            class="btn btn-outline-primary"
-            aria-label="Next plate"
-            onclick="moveCarousel(1)">
-        Next →
-    </button>
-
-</div>
-
-<!--layered carousel styling -->
-<div class="row g-4 flex-nowrap overflow-auto hh-carousel-track"
-     id="plate-carousel"
-     style="scroll-snap-type: x mandatory;">
-
-    {% for plate in plates %}
-    {% set plate_index = loop.index0 %}
-
-   <div class="col-10 col-md-6 col-lg-5 flex-shrink-0 hh-carousel-slide"
-     data-slide-index="{{ plate_index }}"
-     data-position="{% if plate_index == 0 %}center{% elif plate_index == 1 %}right{% else %}left{% endif %}"
-     style="scroll-snap-align: start;">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-body p-4">
-
-                <h3 class="h5 fw-bold">
-                    Option {{ loop.index }}
-                    {% if loop.first %}
-                    <span class="badge bg-primary">
-                        Best match
+                    <span class="visually-hidden">
+                        {{ percent|round|int }}% of daily goal
                     </span>
-                    {% endif %}
-                </h3>
-
-                <span class="badge bg-{{ plate['status']['color'] }} mb-3">
-                    {{ plate['status']['label'] }}
-                </span>
-
-                <hr>
-
-{% for item in plate['items'] %}
-
-<div class="mb-3">
-    <p class="fw-semibold mb-1">
-        {{ item['name'] }}
-    </p>
-
-    <p class="small text-muted mb-0">
-        {{ item['station'] }} |
-        {{ item['serving_size'] }} |
-        {{ item['calories']|round|int }} cal
-    </p>
-
-    <a href="{{ url_for('today_routes.today',
-        swap_plate=plate_index,
-        swap_item=loop.index0,
-        include_treat=1 if include_treat else 0) }}"
-       class="small text-decoration-none">
-        ↻ Swap this item
-    </a>
-</div>
-
-                {% endfor %}
-
-                <hr>
-
-                <h4 class="h6 fw-bold">Plate Totals</h4>
-
-                <div class="row g-3 mt-1">
-                    <div class="col-6">
-                        <strong>{{ plate['totals']['calories']|round|int }}</strong>
-                        <div class="small text-muted">Calories</div>
-                    </div>
-
-                    <div class="col-6">
-                        <strong>{{ plate['totals']['protein_g']|round|int }}g</strong>
-                        <div class="small text-muted">Protein</div>
-                    </div>
-
-                    <div class="col-6">
-                        <strong>{{ plate['totals']['carbs_g']|round|int }}g</strong>
-                        <div class="small text-muted">Carbs</div>
-                    </div>
-
-                    <div class="col-6">
-                        <strong>{{ plate['totals']['fat_g']|round|int }}g</strong>
-                        <div class="small text-muted">Fat</div>
-                    </div>
                 </div>
 
-<!-- Log the selected plate -->
-<form action="{{ url_for('today_routes.log_plate') }}"
-      method="POST"
-      class="mt-4">
+            {% endfor %}
+        </article>
 
-    <input type="hidden"
-           name="plate_index"
-           value="{{ loop.index0 }}">
+        <!-- Logged meals and meal target -->
+        <article class="hh-meal-panel">
 
-    <button type="submit"
-            class="btn btn-primary w-100">
-        I'm eating this
-    </button>
+            {% if logged_plates %}
 
-</form>
+                {% for plate in logged_plates %}
+                    <div class="hh-logged-meal">
+                        <div class="hh-logged-title">
+                            <strong>
+                                {{ plate.get('meal', 'Meal') }}
+                                <span class="hh-logged-confirmation">
+                                    ✓ logged
+                                </span>
+                            </strong>
 
+                            <span class="hh-soft-pill hh-soft-success">
+                                ✓ Logged
+                            </span>
+                        </div>
 
+                        <span class="visually-hidden">
+                            Logged Plate {{ loop.index }}
+                        </span>
+
+                        {% for item in plate['items'] %}
+                            <div class="hh-logged-row">
+                                <strong>{{ item['name'] }}</strong>
+
+                                {% if item.get('calories') is not none %}
+                                    <span>
+                                        {{ item['calories']|round|int }} cal
+                                    </span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <p class="hh-logged-total">
+                            {{ plate['totals']['calories']|round|int }}
+                            calories logged
+                        </p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="hh-empty-log">
+                    <strong>No meals logged yet</strong>
+                    <p>
+                        Choose a plate below and tap
+                        "I'm eating this" to track your progress.
+                    </p>
+                </div>
+            {% endif %}
+
+            <h2 class="hh-target-heading">
+                Target for {{ sample_meal }}
+            </h2>
+
+            <div class="hh-target-grid">
+                <div class="hh-target-stat">
+                    <div>Calories</div>
+                    <h3>{{ sample_target.calories|round|int }}</h3>
+                </div>
+
+                <div class="hh-target-stat">
+                    <div>Protein</div>
+                    <h3>{{ sample_target.protein_g|round|int }}g</h3>
+                </div>
+
+                <div class="hh-target-stat">
+                    <div>Carbs</div>
+                    <h3>{{ sample_target.carbs_g|round|int }}g</h3>
+                </div>
+
+                <div class="hh-target-stat hh-target-fat">
+                    <div>Fat</div>
+                    <h3>{{ sample_target.fat_g|round|int }}g</h3>
+                </div>
             </div>
+        </article>
+    </section>
+
+    <!-- Recommended plates -->
+    <section class="hh-recommendations"
+             aria-label="Recommended plates">
+
+        <div class="hh-recommendations-heading">
+            <h2>Your top 3 {{ sample_meal|lower }} plates</h2>
+
+            <form action="{{ url_for('today_routes.today') }}"
+                  method="GET"
+                  class="hh-treat-form">
+
+                <label class="hh-treat-button" for="include-treat">
+                    <input type="checkbox"
+                           id="include-treat"
+                           name="include_treat"
+                           value="1"
+                           {% if include_treat %}checked{% endif %}
+                           onchange="this.form.submit()">
+                    Add a sweet treat
+                </label>
+            </form>
         </div>
-    </div>
 
-    {% endfor %}
+        <p class="visually-hidden">
+            {{ sample_menu_count }} {{ sample_meal }} options
+            match your dietary preferences.
+        </p>
 
+        {% if plates %}
+
+            <!-- Three-card layered carousel -->
+            <div class="hh-carousel-shell">
+
+                <button class="hh-carousel-arrow hh-carousel-left"
+                        type="button"
+                        onclick="moveCarousel(-1)"
+                        aria-label="Previous plate">
+                    ‹
+                </button>
+
+                <div id="plate-carousel"
+                     class="hh-carousel-track"
+                     aria-label="Plate recommendations">
+
+                    {% for plate in plates %}
+                        {% set plate_index = loop.index0 %}
+
+                        <article class="hh-carousel-slide"
+                                 data-slide-index="{{ plate_index }}"
+                                 data-position="{% if plate_index == 0 %}center{% elif plate_index == 1 %}right{% else %}left{% endif %}">
+
+                            <div class="hh-plate-card">
+
+                                <div class="hh-plate-top">
+                                    <h3>Option {{ loop.index }}</h3>
+
+                                    {% if loop.first %}
+                                        <span class="hh-best-match">
+                                            Best match
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="hh-status-row">
+                                    <span class="hh-soft-pill hh-status-{{ plate['status']['color'] }}">
+                                        <span aria-hidden="true">●</span>
+                                        {{ plate['status']['label'] }}
+                                    </span>
+                                </div>
+
+                                <!-- Food items -->
+                                <div class="hh-food-list">
+
+                                    {% for item in plate['items'] %}
+                                        {% set group = item.get('food_group', 'other')|lower %}
+
+                                        <div class="hh-food-item">
+
+                                            <div class="hh-food-text">
+                                                <strong>
+                                                    {{ item['name'] }}
+                                                </strong>
+
+                                                <div class="hh-tags">
+                                                    <span class="hh-station-tag">
+                                                        {{ item['station'] }}
+                                                    </span>
+
+                                                    <span class="hh-food-group hh-group-{{ group }}">
+                                                        {{ group|title }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="hh-food-right">
+                                                <strong>
+                                                    {{ item['calories']|round|int }}
+                                                    cal
+                                                </strong>
+
+                                                <span>
+                                                    {{ item['serving_size'] }}
+                                                </span>
+
+                                                <a href="{{ url_for('today_routes.today', swap_plate=plate_index, swap_item=loop.index0, include_treat=1 if include_treat else 0) }}"
+                                                   class="hh-swap"
+                                                   aria-label="Swap this item: {{ item['name'] }}"
+                                                   title="Swap this item">
+                                                    ⇄
+                                                    <span class="visually-hidden">
+                                                        Swap this item
+                                                    </span>
+                                                </a>
+                                            </div>
+
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+
+                                <!-- Plate nutrition totals -->
+                                <div class="hh-totals">
+                                    <h4>Plate Totals</h4>
+
+                                    <div class="hh-total-grid">
+                                        <div>
+                                            <strong>
+                                                {{ plate['totals']['calories']|round|int }}
+                                            </strong>
+                                            <span>Calories</span>
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {{ plate['totals']['protein_g']|round|int }}g
+                                            </strong>
+                                            <span>Protein</span>
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {{ plate['totals']['carbs_g']|round|int }}g
+                                            </strong>
+                                            <span>Carbs</span>
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {{ plate['totals']['fat_g']|round(1)|string|replace('.0', '') }}g
+                                            </strong>
+                                            <span>Fat</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Log selected plate -->
+                                <form action="{{ url_for('today_routes.log_plate') }}"
+                                      method="POST"
+                                      class="hh-log-form">
+
+                                    <input type="hidden"
+                                           name="plate_index"
+                                           value="{{ plate_index }}">
+
+                                    <button type="submit"
+                                            class="hh-log-button">
+                                        I'm eating this
+                                    </button>
+                                </form>
+
+                            </div>
+                        </article>
+
+                    {% endfor %}
+                </div>
+
+                <button class="hh-carousel-arrow hh-carousel-right"
+                        type="button"
+                        onclick="moveCarousel(1)"
+                        aria-label="Next plate">
+                    ›
+                </button>
+            </div>
+
+            <!-- Carousel indicators -->
+            <div class="hh-carousel-dots"
+                 role="group"
+                 aria-label="Choose recommended plate">
+
+                {% for plate in plates %}
+                    <button class="hh-dot {% if loop.first %}is-active{% endif %}"
+                            type="button"
+                            onclick="showCarouselSlide({{ loop.index0 }})"
+                            aria-label="Show option {{ loop.index }}"
+                            {% if loop.first %}aria-current="true"{% endif %}>
+                    </button>
+                {% endfor %}
+            </div>
+
+            <!-- Status legend and explanatory notes -->
+            <div class="hh-explainer">
+                <div class="hh-legend">
+                    <span>
+                        How close each meal is to its target:
+                    </span>
+
+                    <span class="hh-soft-pill hh-status-success">
+                        ● On track
+                    </span>
+
+                    <span class="hh-soft-pill hh-status-warning">
+                        ● Slightly off track
+                    </span>
+
+                    <span class="hh-soft-pill hh-status-danger">
+                        ● Off track
+                    </span>
+                </div>
+
+                <p>
+                    Each plate has 1 protein, at most 1 carb and at least
+                    1 vegetable, and follows your saved diet and allergens.
+                    A sweet treat adds one item from the Sweets station.
+                    If a dish isn't being served, tap its swap icon to get
+                    the closest match on today's menu in the same food group.
+                    Nutrition from
+                    <a href="https://www.hoyaeats.com/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Hoya Hospitality
+                    </a>;
+                    not affiliated with Georgetown Dining.
+                </p>
+            </div>
+
+        {% elif not meal_is_open %}
+
+            <div class="hh-empty-state" role="status">
+                <strong>Leo's is currently closed.</strong>
+                Check back for {{ sample_meal }}.
+            </div>
+
+        {% else %}
+
+            <div class="hh-empty-state" role="status">
+                No balanced plates could be built from the available
+                {{ sample_meal }} menu items.
+                Check back when more options are available.
+            </div>
+
+        {% endif %}
+
+    </section>
 </div>
-
-
-{% else %}
-
-{% if not meal_is_open %}
-
-<div class="alert alert-info">
-    Leo's is currently closed.
-    Check back for {{ sample_meal }}.
-</div>
-
-{% else %}
-
-<div class="alert alert-warning">
-    No balanced plates could be built from the available {{ sample_meal }} menu items.
-    Check back when more options are available.
-</div>
-
-{% endif %}
-
-{% endif %}
 
 <style>
-/* came from ChatGPT: centered, layered recommendation carousel */
+/* HungryHoyas UI Drafts — Today Dashboard */
 
-#plate-carousel.hh-carousel-track {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
+body:has(.hh-today) {
+    background: #f5f8fd;
+    color: #0c2946;
+}
+
+body:has(.hh-today) > main.container {
+    max-width: none;
+    width: 100%;
+    padding: 26px 0 0 !important;
+}
+
+body:has(.hh-today) > footer {
+    display: none;
+}
+
+body:has(.hh-today) .navbar {
+    min-height: 62px;
+    background: #0b2847;
+}
+
+body:has(.hh-today) .navbar .container {
+    max-width: none;
+    width: 100%;
+    padding: 0 clamp(22px, 3vw, 48px);
+}
+
+body:has(.hh-today) .navbar-brand {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+body:has(.hh-today) .navbar-brand:before {
+    content: '';
+    display: block;
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background-color: white;
+    background-image: url("{{ url_for('static', filename='img/hungryhoyas-logo.png') }}");
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+body:has(.hh-today) .navbar a[href$="/logout"] {
+    display: none;
+}
+
+body:has(.hh-today) .navbar a:not(.navbar-brand) {
+    font-size: 14px;
+}
+
+.hh-today {
+    width: min(1340px, calc(100vw - 64px));
+    margin: 0 auto;
+    padding: 0 0 64px;
+    color: #0b2946;
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+}
+
+.hh-today h1,
+.hh-today h2,
+.hh-today h3,
+.hh-today h4 {
+    color: #0b2946;
+}
+
+/* Header */
+
+.hh-welcome {
+    padding: 5px 0 24px;
+}
+
+.hh-meta {
+    font-size: 14px;
+    font-weight: 750;
+    color: #145285;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    margin: 4px 0 7px;
+}
+
+.hh-welcome-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+}
+
+.hh-welcome h1 {
+    font-weight: 800;
+    font-size: clamp(31px, 3.4vw, 40px);
+    margin: 0;
+    line-height: 1.22;
+    letter-spacing: -.035em;
+}
+
+.hh-edit-profile {
+    color: #14304c;
+    background: #fff;
+    border: 1px solid #d5dfeb;
+    border-radius: 11px;
+    padding: 12px 19px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hh-edit-profile:hover {
+    color: #0d4a84;
+    border-color: #0d4a84;
+}
+
+/* Overview cards */
+
+.hh-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.hh-progress-panel,
+.hh-meal-panel {
+    border-radius: 22px;
+    min-height: 320px;
+    padding: 22px 26px 24px;
+}
+
+.hh-progress-panel {
+    background: #fff;
+    border: 1px solid #e0e7ee;
+}
+
+.hh-meal-panel {
+    background: #edf3f9;
+}
+
+.hh-progress-panel h2,
+.hh-meal-panel h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.hh-panel-subheading {
+    font-size: 14px;
+    color: #506171;
+    margin: 0 0 17px;
+}
+
+.hh-progress-item {
+    margin: 0 0 13px;
+}
+
+.hh-progress-labels {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 5px;
+    font-size: 13.5px;
+}
+
+.hh-progress-labels strong {
+    font-weight: 700;
+}
+
+.hh-progress-labels span {
+    white-space: nowrap;
+}
+
+.hh-progress-track {
+    height: 8px;
+    background: #dce5f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.hh-progress-track > span {
+    display: block;
+    min-height: 8px;
+    background: #0d548d;
+    border-radius: 8px;
+}
+
+.hh-logged-meal {
+    margin-bottom: 13px;
+}
+
+.hh-logged-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dae4ed;
+    font-size: 16px;
+}
+
+.hh-logged-confirmation {
+    color: #147b51;
+}
+
+.hh-logged-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    font-size: 13px;
+    color: #33465c;
+}
+
+.hh-logged-row strong {
+    font-weight: 650;
+}
+
+.hh-logged-row span {
+    color: #6c7c8c;
+    white-space: nowrap;
+}
+
+.hh-logged-total {
+    margin: 7px 0 0;
+    font-size: 12px;
+    color: #61748a;
+}
+
+.hh-empty-log {
+    color: #51657b;
+    font-size: 13px;
+    border-bottom: 1px solid #d8e3ed;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.hh-empty-log strong {
+    color: #1c425f;
+    font-size: 15px;
+}
+
+.hh-empty-log p {
+    margin: 5px 0 0;
+}
+
+.hh-meal-panel .hh-target-heading {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 13px 0 9px;
+}
+
+.hh-target-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hh-target-stat {
+    background: #fff;
+    border: 1px solid #e1e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 75px;
+}
+
+.hh-target-stat > div {
+    color: #5b6877;
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+.hh-target-stat h3 {
+    font-size: 23px;
+    line-height: 1.15;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -.025em;
+}
+
+.hh-target-fat {
+    grid-column: 1 / -1;
+}
+
+/* Recommendations heading */
+
+.hh-recommendations {
+    margin-top: 29px;
+}
+
+.hh-recommendations-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.hh-recommendations-heading h2 {
+    font-size: 25px;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.hh-treat-form {
+    margin: 0;
+}
+
+.hh-treat-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    color: #12304a;
+    border: 1px solid #d5dfeb;
+    background: white;
+    border-radius: 11px;
+    padding: 11px 17px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hh-treat-button input {
+    height: 17px;
+    width: 17px;
+    margin: 0;
+    accent-color: #15528b;
+}
+
+/* Layered carousel */
+
+.hh-carousel-shell {
+    position: relative;
+    margin: 19px 0 0;
+    min-height: 610px;
+    display: flex;
+    align-items: center;
+}
+
+.hh-carousel-track {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr;
     align-items: center;
     justify-items: center;
-    gap: 0 !important;
-    margin: 0;
-    padding: 35px 0 50px;
-    overflow: hidden !important;
-    scroll-snap-type: none !important;
-    isolation: isolate;
+    width: 100%;
+    min-height: 610px;
 }
 
-#plate-carousel .hh-carousel-slide {
+.hh-carousel-slide {
     grid-area: 1 / 1;
-    width: min(85%, 370px) !important;
-    max-width: 370px;
-    padding: 0 !important;
-    margin: 0 !important;
-    opacity: 0.35;
-    z-index: 1;
+    width: min(36%, 405px);
+    max-width: 405px;
+    min-width: 350px;
+    opacity: .37;
+    transform: scale(.88);
     pointer-events: none;
-    transition: transform 0.4s ease, opacity 0.4s ease;
+    z-index: 1;
+    transition: transform .32s ease, opacity .32s ease;
 }
 
-#plate-carousel .hh-carousel-slide[data-position="center"] {
-    transform: translateX(0) scale(1);
+.hh-carousel-slide[data-position="center"] {
     opacity: 1;
-    z-index: 3;
+    transform: translateX(0) scale(1);
     pointer-events: auto;
+    z-index: 4;
 }
 
-#plate-carousel .hh-carousel-slide[data-position="left"] {
-    transform: translateX(-85%) scale(0.9);
+.hh-carousel-slide[data-position="left"] {
+    transform: translateX(-92%) scale(.89);
 }
 
-#plate-carousel .hh-carousel-slide[data-position="right"] {
-    transform: translateX(85%) scale(0.9);
+.hh-carousel-slide[data-position="right"] {
+    transform: translateX(92%) scale(.89);
 }
 
-#plate-carousel .hh-carousel-slide[data-position="center"] > .card {
-    border: 2px solid #0f4b86 !important;
-    box-shadow: 0 18px 34px rgba(11, 37, 64, 0.14) !important;
+/* Plate cards */
+
+.hh-plate-card {
+    background: #fff;
+    border: 1px solid #e0e7ee;
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(17, 43, 67, .025);
+    padding: 21px 21px 20px;
+}
+
+.hh-carousel-slide[data-position="center"] .hh-plate-card {
+    border: 2px solid #19598e;
+    box-shadow: 0 22px 39px rgba(16, 54, 90, .19);
+    padding: 20px;
+}
+
+.hh-plate-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hh-plate-top h3 {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hh-best-match {
+    border-radius: 14px;
+    padding: 5px 9px;
+    background: #0b2946;
+    color: #fff;
+    font-weight: 750;
+    font-size: 11px;
+}
+
+.hh-status-row {
+    margin: 8px 0 12px;
+}
+
+.hh-soft-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+
+.hh-status-success,
+.hh-soft-success {
+    color: #19764b;
+    background: #dcf5e6;
+}
+
+.hh-status-warning {
+    color: #946007;
+    background: #fff3d6;
+}
+
+.hh-status-danger {
+    color: #b53a2f;
+    background: #fce4e1;
+}
+
+.hh-food-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    border-top: 1px solid #edf1f5;
+    padding: 12px 0;
+    min-height: 76px;
+}
+
+.hh-food-text > strong {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.35;
+    font-weight: 750;
+}
+
+.hh-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.hh-station-tag,
+.hh-food-group {
+    border-radius: 9px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.hh-station-tag {
+    background: #edf1f6;
+    color: #667789;
+}
+
+.hh-group-protein {
+    background: #e3edf9;
+    color: #23548b;
+}
+
+.hh-group-carb {
+    background: #ffedda;
+    color: #92632f;
+}
+
+.hh-group-veggie,
+.hh-group-fruit {
+    background: #e4f6e9;
+    color: #297a53;
+}
+
+.hh-group-treat,
+.hh-group-sweet {
+    background: #fbe8f6;
+    color: #a04a86;
+}
+
+.hh-group-other {
+    background: #edf1f6;
+    color: #607186;
+}
+
+.hh-food-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 76px;
+}
+
+.hh-food-right strong {
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.hh-food-right > span {
+    font-size: 11px;
+    color: #607186;
+    text-align: right;
+}
+
+.hh-swap {
+    display: grid;
+    place-items: center;
+    background: #eef3f8;
+    color: #15538a;
+    border-radius: 50%;
+    font-size: 17px;
+    line-height: 1;
+    width: 27px;
+    height: 27px;
+    text-decoration: none;
+}
+
+.hh-swap:hover {
+    color: white;
+    background: #15538a;
+}
+
+.hh-totals {
+    border-top: 1px solid #e9edf2;
+    padding-top: 13px;
+    margin-top: 3px;
+}
+
+.hh-totals h4 {
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    color: #52647a;
+    margin: 0 0 8px;
+}
+
+.hh-total-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    text-align: center;
+}
+
+.hh-total-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hh-total-grid strong {
+    font-weight: 800;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.hh-total-grid span {
+    color: #607186;
+    font-size: 11px;
+}
+
+.hh-log-form {
+    margin: 14px 0 0;
+}
+
+.hh-log-button {
+    display: block;
+    width: 100%;
+    border: none;
+    color: white;
+    border-radius: 9px;
+    padding: 11px 12px;
+    background: #13558e;
+    font-weight: 750;
+    font-size: 14px;
+}
+
+.hh-log-button:hover {
+    background: #0c3e69;
+}
+
+/* Carousel controls */
+
+.hh-carousel-arrow {
+    position: absolute;
+    top: 52%;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 49px;
+    height: 49px;
+    border: 1px solid #d9e3ef;
+    border-radius: 50%;
+    background: #fff;
+    color: #0c2946;
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1;
+    box-shadow: 0 5px 15px rgba(11, 40, 70, .10);
+    cursor: pointer;
+}
+
+.hh-carousel-left {
+    left: 0;
+}
+
+.hh-carousel-right {
+    right: 0;
+}
+
+.hh-carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 5px;
+}
+
+.hh-dot {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    background: #c7d4e1;
+    border-radius: 8px;
+    padding: 0;
+}
+
+.hh-dot.is-active {
+    width: 30px;
+    background: #13558e;
+}
+
+/* Bottom status legend */
+
+.hh-explainer {
+    margin: 21px 0 0;
+    font-size: 13px;
+    color: #4c6175;
+}
+
+.hh-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.hh-legend > span:first-child {
+    margin-right: 4px;
+}
+
+.hh-explainer p {
+    line-height: 1.6;
+    margin: 0;
+}
+
+.hh-explainer a {
+    color: #13558e;
+}
+
+.hh-empty-state {
+    margin: 20px 0;
+    padding: 28px;
+    border-radius: 14px;
+    color: #30445d;
+    background: #eaf1f8;
+}
+
+.hh-empty-state strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* Tablet */
+
+@media (max-width: 860px) {
+    .hh-today {
+        width: min(100% - 34px, 760px);
+    }
+
+    .hh-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .hh-progress-panel,
+    .hh-meal-panel {
+        min-height: 0;
+    }
+
+    .hh-carousel-slide {
+        width: 65%;
+        min-width: 275px;
+    }
+
+    .hh-carousel-slide[data-position="left"] {
+        transform: translateX(-55%) scale(.86);
+    }
+
+    .hh-carousel-slide[data-position="right"] {
+        transform: translateX(55%) scale(.86);
+    }
+
+    .hh-carousel-shell,
+    .hh-carousel-track {
+        min-height: 590px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 570px) {
+    .hh-welcome-row {
+        align-items: flex-start;
+    }
+
+    .hh-welcome h1 {
+        font-size: 27px;
+    }
+
+    .hh-meta {
+        font-size: 11px;
+    }
+
+    .hh-edit-profile {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .hh-recommendations-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hh-carousel-slide {
+        width: calc(100% - 28px);
+        min-width: 0;
+    }
+
+    .hh-carousel-slide[data-position="left"],
+    .hh-carousel-slide[data-position="right"] {
+        opacity: 0;
+    }
+
+    .hh-carousel-shell {
+        margin-left: -5px;
+        margin-right: -5px;
+    }
+
+    .hh-carousel-arrow {
+        width: 36px;
+        height: 36px;
+        top: 50%;
+        font-size: 27px;
+    }
+
+    .hh-carousel-left {
+        left: -8px;
+    }
+
+    .hh-carousel-right {
+        right: -8px;
+    }
+
+    .hh-plate-card {
+        padding: 16px;
+    }
+
+    .hh-carousel-slide[data-position="center"] .hh-plate-card {
+        padding: 15px;
+    }
 }
 </style>
+
 <script>
-    // rotate layered carousel cards.
-    function moveCarousel(direction) {
-        const slides = Array.from(
-            document.querySelectorAll(
-                "#plate-carousel .hh-carousel-slide"
+/* Show live Eastern date, time, and greeting */
+
+(function () {
+    const date = new Date();
+
+    const greetingEl = document.getElementById('hh-greeting');
+    const metaEl = document.getElementById('hh-live-meta');
+
+    if (greetingEl && metaEl) {
+        const part = new Intl.DateTimeFormat('en-US', {
+            hour: 'numeric',
+            hour12: false,
+            timeZone: 'America/New_York'
+        }).format(date);
+
+        const hour = Number(part);
+
+        const salutation = hour < 12
+            ? 'Good morning'
+            : (hour < 17 ? 'Good afternoon' : 'Good evening');
+
+        greetingEl.textContent =
+            salutation + ', ' + {{ username|tojson }};
+
+        const formatted = new Intl.DateTimeFormat('en-US', {
+            weekday: 'long',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'America/New_York'
+        }).format(date).replace(',', '');
+
+        const closingTime = {{ {'Breakfast':'10:30 AM','Lunch':'4 PM','Dinner':'8 PM'}.get(sample_meal, '')|tojson }};
+
+        const openStatus = {{ meal_is_open|tojson }}
+            ? (
+                {{ sample_meal|upper|tojson }} +
+                ' IS OPEN' +
+                (closingTime ? ' UNTIL ' + closingTime : '')
             )
-        );
+            : ({{ sample_meal|upper|tojson }} + ' IS CLOSED');
 
-        if (slides.length < 2) return;
-
-        const currentIndex = slides.findIndex(
-            slide => slide.dataset.position === "center"
-        );
-
-        const nextIndex = (
-            (currentIndex >= 0 ? currentIndex : 0)
-            + direction
-            + slides.length
-        ) % slides.length;
-
-        slides.forEach((slide, index) => {
-            let position = "right";
-
-            if (index === nextIndex) {
-                position = "center";
-            } else if (
-                slides.length > 2 &&
-                index === (nextIndex - 1 + slides.length) % slides.length
-            ) {
-                position = "left";
-            }
-
-            slide.dataset.position = position;
-        });
+        metaEl.textContent =
+            formatted.toUpperCase().replace(' AT ', ' · ') +
+            ' · ' + openStatus;
     }
+})();
+
+/* Navigate between the three recommendation cards */
+
+function showCarouselSlide(index) {
+    const slides = [
+        ...document.querySelectorAll(
+            '#plate-carousel .hh-carousel-slide'
+        )
+    ];
+
+    if (!slides.length) return;
+
+    const size = slides.length;
+    const active = ((index % size) + size) % size;
+
+    slides.forEach((slide, i) => {
+        const pos = i === active
+            ? 'center'
+            : i === (active + 1) % size
+                ? 'right'
+                : 'left';
+
+        slide.dataset.position = pos;
+
+        slide.setAttribute(
+            'aria-hidden',
+            i === active ? 'false' : 'true'
+        );
+
+        slide.querySelectorAll('a, button, input').forEach(el => {
+            el.tabIndex = i === active ? 0 : -1;
+        });
+    });
+
+    document.querySelectorAll(
+        '.hh-carousel-dots .hh-dot'
+    ).forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === active);
+
+        if (i === active) {
+            dot.setAttribute('aria-current', 'true');
+        } else {
+            dot.removeAttribute('aria-current');
+        }
+    });
+}
+
+function moveCarousel(direction) {
+    const slides = [
+        ...document.querySelectorAll(
+            '#plate-carousel .hh-carousel-slide'
+        )
+    ];
+
+    const current = slides.findIndex(
+        slide => slide.dataset.position === 'center'
+    );
+
+    if (current >= 0) {
+        showCarouselSlide(current + direction);
+    }
+}
+
+showCarouselSlide(0);
 </script>
 
 {% endblock %}

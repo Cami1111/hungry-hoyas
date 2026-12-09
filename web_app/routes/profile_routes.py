@@ -14,7 +14,7 @@ from flask import (
 
 from sqlite3 import IntegrityError
 
-from app.db import create_user
+from app.db import create_user, get_user, update_user
 from app.macros import calculate_goals
 
 profile_routes = Blueprint("profile_routes", __name__)
@@ -26,7 +26,20 @@ def profile():
     """Display the profile form and save student information."""
 
     if request.method == "GET":
-        return render_template("profile.html")
+        username = session.get("username")
+        user = None
+
+        if username:
+            db_path = current_app.config.get(
+                "DATABASE_PATH", "data/hungry_hoyas.db"
+            )
+            user = get_user(username, db_path=db_path)
+
+        return render_template(
+            "profile.html",
+            user=user,
+            editing=user is not None
+        )
 
     username = request.form.get("username", "").strip()
     goal_mode = request.form.get("goal_mode", "")
@@ -37,6 +50,8 @@ def profile():
         flash("Please enter a username.", "warning")
         return redirect(url_for("profile_routes.profile"))
 
+
+    # Calculate or read the student's nutrition goals.
     try:
         if goal_mode == "manual":
             goals = {
@@ -100,14 +115,28 @@ def profile():
         )
         return redirect(url_for("profile_routes.profile"))
 
-    # came from ChatGPT: configurable database for isolated tests.
+    # Database location.
     db_path = current_app.config.get(
         "DATABASE_PATH", "data/hungry_hoyas.db"
     )
 
-    try:
-        create_user(
-            username,
+
+    
+    signed_in_username = session.get("username")
+
+    if signed_in_username:
+        # Existing student: update their saved profile.
+        if username != signed_in_username:
+            flash("You cannot change your username.", "warning")
+            return redirect(url_for("profile_routes.profile"))
+
+        if get_user(signed_in_username, db_path=db_path) is None:
+            session.clear()
+            flash("Profile not found. Please sign in again.", "warning")
+            return redirect(url_for("home_routes.home"))
+
+        update_user(
+            signed_in_username,
             goals,
             diet,
             avoid,
@@ -115,16 +144,29 @@ def profile():
             db_path=db_path
         )
 
-    except IntegrityError:
-        flash(
-            "This username already exists. Please choose another.",
-            "warning"
-        )
-        return redirect(url_for("profile_routes.profile"))
+    else:
+        # New student: create their profile.
+        try:
+            create_user(
+                username,
+                goals,
+                diet,
+                avoid,
+                profile=profile_data,
+                db_path=db_path
+            )
+
+        except IntegrityError:
+            flash(
+                "This username already exists. Please choose another.",
+                "warning"
+            )
+            return redirect(url_for("profile_routes.profile"))
 
     session["username"] = username
 
     flash("Your profile has been saved!", "success")
 
     return redirect(url_for("today_routes.today"))
+
 

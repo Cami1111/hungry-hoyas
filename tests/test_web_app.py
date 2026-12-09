@@ -1195,3 +1195,72 @@ def test_multiple_food_swaps_persist():
 
     assert items[0]["name"] == first_name
     assert items[1]["name"].startswith("Swapped ")
+
+
+
+def test_edit_profile_updates_existing_user(tmp_path):
+    """Check that editing a profile updates SQLite."""
+    from app.db import init_db, create_user, get_user
+
+    db_path = str(tmp_path / "edit_profile.db")
+    init_db(db_path)
+
+    # Create a student with an existing profile.
+    create_user(
+        "editingstudent",
+        {
+            "calories": 2200,
+            "protein_g": 150,
+            "carbs_g": 250,
+            "fat_g": 70
+        },
+        "vegetarian",
+        ["milk"],
+        profile={"goal_mode": "manual"},
+        db_path=db_path
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path
+    })
+
+    client = app.test_client()
+
+    # Sign in as the existing student.
+    with client.session_transaction() as user_session:
+        user_session["username"] = "editingstudent"
+
+    # The edit page should load.
+    response = client.get("/profile")
+    assert response.status_code == 200
+    assert b"editingstudent" in response.data
+
+    # Submit updated nutrition goals and preferences.
+    response = client.post("/profile", data={
+        "username": "editingstudent",
+        "goal_mode": "manual",
+        "calories": "2000",
+        "protein_g": "130",
+        "carbs_g": "200",
+        "fat_g": "60",
+        "diet": "vegan",
+        "avoid": ["egg", "soy"]
+    })
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/today")
+
+    # Verify the changes were permanently saved.
+    updated = get_user("editingstudent", db_path=db_path)
+
+    assert updated["goals"] == {
+        "calories": 2000,
+        "protein_g": 130,
+        "carbs_g": 200,
+        "fat_g": 60
+    }
+    assert updated["diet"] == "vegan"
+    assert updated["avoid"] == ["egg", "soy"]
+    assert updated["profile"]["goal_mode"] == "manual"

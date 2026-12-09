@@ -36,12 +36,38 @@
                 HungryHoyas
             </a>
 
+
+<!-- Navigation matching approved UI drafts -->
+<div class="d-flex align-items-center gap-3">
+
+    
 {% if session.get("username") %}
-    <a href="{{ url_for('home_routes.logout') }}"
-       class="btn btn-outline-light btn-sm">
-        Log Out
+    <a href="{{ url_for('today_routes.today') }}"
+       class="text-white text-decoration-none">
+        Today
+    </a>
+
+    <a href="{{ url_for('profile_routes.profile') }}"
+       class="text-white text-decoration-none">
+        My profile
     </a>
 {% endif %}
+
+
+    <a href="{{ url_for('home_routes.mission') }}"
+       class="text-white text-decoration-none">
+        Our Mission
+    </a>
+
+    {% if session.get("username") %}
+        <a href="{{ url_for('home_routes.logout') }}"
+           class="btn btn-outline-light btn-sm">
+            Log Out
+        </a>
+    {% endif %}
+
+</div>
+
 
         </div>
     </nav>

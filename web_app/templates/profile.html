@@ -10,18 +10,31 @@
        style="font-size: 0.85rem;
               letter-spacing: 0.1em;
               color: #0f4b86;">
-        One-Time Setup
+        {{ 'My Profile' if editing else 'One-Time Setup' }}
     </p>
 
-    <h1 class="display-5 fw-bold mb-2">
+    
+<h1 class="display-5 fw-bold mb-2">
+    {% if editing %}
+        Edit your profile
+    {% else %}
         Set up your profile
-    </h1>
+    {% endif %}
+</h1>
 
-    <p class="text-muted mb-0">
+
+    
+<p class="text-muted mb-0">
+    {% if editing %}
+        Update your nutrition goals and preferences.
+        Your changes will be used for future meal recommendations.
+    {% else %}
         You only do this once. After that, HungryHoyas
         knows the time, the meal and what you've
         already eaten today.
-    </p>
+    {% endif %}
+</p>
+
 
 </div>
 
@@ -52,10 +65,15 @@
 
 </div>
 
-        <label class="form-label">Username</label>
-        <input type="text" name="username"
-               class="form-control"
-               placeholder="Enter a username" required>
+        
+<label class="form-label">Username</label>
+<input type="text" name="username"
+       class="form-control"
+       placeholder="Enter a username"
+       value="{{ user['username'] if user else '' }}"
+       {% if editing %}readonly{% endif %}
+       required>
+
     </div>
 
     <!-- Card 2: Your Goals -->
@@ -87,25 +105,30 @@
      role="group"
      aria-label="Choose how to set nutrition goals">
 
-    <input type="radio"
-           class="btn-check"
-           name="goal_mode"
-           id="goal-calculate"
-           value="calculate"
-           autocomplete="off"
-           checked>
+    
+<input type="radio"
+       class="btn-check"
+       name="goal_mode"
+       id="goal-calculate"
+       value="calculate"
+       autocomplete="off"
+       {% if not user or not user['profile'] or user['profile'].get('goal_mode') != 'manual' %}checked{% endif %}>
+
 
     <label class="btn btn-outline-primary border-0 fw-semibold"
            for="goal-calculate">
         Calculate my macros
     </label>
 
-    <input type="radio"
-           class="btn-check"
-           name="goal_mode"
-           id="goal-manual"
-           value="manual"
-           autocomplete="off">
+    
+<input type="radio"
+       class="btn-check"
+       name="goal_mode"
+       id="goal-manual"
+       value="manual"
+       autocomplete="off"
+       {% if user and user['profile'] and user['profile'].get('goal_mode') == 'manual' %}checked{% endif %}>
+
 
     <label class="btn btn-outline-primary border-0 fw-semibold"
            for="goal-manual">
@@ -123,23 +146,34 @@
         <input type="number" name="age"
                class="form-control"
                min="1" placeholder="e.g. 20">
+               value="{{ user['profile'].get('age', '') if user and user['profile'] else '' }}">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Sex</label>
-        <select name="sex" class="form-select">
-            <option value="">Select</option>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-        </select>
+        <
+<select name="sex" class="form-select">
+    <option value="">Select</option>
+    <option value="female"
+        {% if user and user['profile'] and user['profile'].get('sex') == 'female' %}selected{% endif %}>
+        Female
+    </option>
+    <option value="male"
+        {% if user and user['profile'] and user['profile'].get('sex') == 'male' %}selected{% endif %}>
+        Male
+    </option>
+</select>
+
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Height (inches)</label>
         <input type="number" name="height_in"
-               class="form-control"
-               min="1" step="0.1"
-               placeholder="e.g. 65">
+            class="form-control"
+             min="1" step="0.1"
+             placeholder="e.g. 65"
+            value="{{ user['profile'].get('height_in', '') if user and user['profile'] else '' }}">
+
     </div>
 
     <div class="col-md-6">
@@ -147,28 +181,54 @@
         <input type="number" name="weight_lb"
                class="form-control"
                min="1" step="0.1"
-               placeholder="e.g. 140">
+               placeholder="e.g. 140"
+               value="{{ user['profile'].get('weight_lb', '') if user and user['profile'] else '' }}">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Activity Level</label>
-        <select name="activity" class="form-select">
-            <option value="">Select activity level</option>
-            <option value="sedentary">Sedentary</option>
-            <option value="light">Light</option>
-            <option value="moderate">Moderate</option>
-            <option value="very">Very active</option>
-        </select>
+        
+<select name="activity" class="form-select">
+    <option value="">Select activity level</option>
+    <option value="sedentary"
+        {% if user and user['profile'] and user['profile'].get('activity') == 'sedentary' %}selected{% endif %}>
+        Sedentary
+    </option>
+    <option value="light"
+        {% if user and user['profile'] and user['profile'].get('activity') == 'light' %}selected{% endif %}>
+        Light
+    </option>
+    <option value="moderate"
+        {% if user and user['profile'] and user['profile'].get('activity') == 'moderate' %}selected{% endif %}>
+        Moderate
+    </option>
+    <option value="very"
+        {% if user and user['profile'] and user['profile'].get('activity') == 'very' %}selected{% endif %}>
+        Very active
+    </option>
+</select>
+
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Your Goal</label>
-        <select name="goal" class="form-select">
-            <option value="">Select your goal</option>
-            <option value="cut">Lose weight</option>
-            <option value="maintain">Maintain weight</option>
-            <option value="bulk">Gain weight</option>
-        </select>
+        
+<select name="goal" class="form-select">
+    <option value="">Select your goal</option>
+    <option value="cut"
+        {% if user and user['profile'] and user['profile'].get('goal') == 'cut' %}selected{% endif %}>
+        Lose weight
+    </option>
+    <option value="maintain"
+        {% if user and user['profile'] and user['profile'].get('goal') == 'maintain' %}selected{% endif %}>
+        Maintain weight
+    </option>
+    <option value="bulk"
+        {% if user and user['profile'] and user['profile'].get('goal') == 'bulk' %}selected{% endif %}>
+        Gain weight
+    </option>
+</select>
+
     </div>
 
 </div>
@@ -178,33 +238,39 @@
 <!-- Manual nutrition goal inputs -->
 <div id="manual-fields" class="row g-3 mt-3 d-none">
 
+    
     <div class="col-md-6">
         <label class="form-label">Daily Calories</label>
         <input type="number" name="calories"
                class="form-control"
-               min="1" placeholder="e.g. 2200">
+               min="1" placeholder="e.g. 2200"
+               value="{{ user['goals']['calories'] if user else '' }}">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Protein (g)</label>
         <input type="number" name="protein_g"
                class="form-control"
-               min="0" placeholder="e.g. 150">
+               min="0" placeholder="e.g. 150"
+               value="{{ user['goals']['protein_g'] if user else '' }}">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Carbs (g)</label>
         <input type="number" name="carbs_g"
                class="form-control"
-               min="0" placeholder="e.g. 250">
+               min="0" placeholder="e.g. 250"
+               value="{{ user['goals']['carbs_g'] if user else '' }}">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">Fat (g)</label>
         <input type="number" name="fat_g"
                class="form-control"
-               min="0" placeholder="e.g. 70">
+               min="0" placeholder="e.g. 70"
+               value="{{ user['goals']['fat_g'] if user else '' }}">
     </div>
+
 
 </div>
     </div>
@@ -243,35 +309,42 @@
      role="radiogroup"
      aria-label="Dietary preference">
 
-    <input type="radio" class="btn-check"
-           name="diet" id="diet-none"
-           value="" checked>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="diet-none">No preference</label>
+    
+<input type="radio" class="btn-check"
+       name="diet" id="diet-none"
+       value=""
+       {% if not user or not user['diet'] %}checked{% endif %}>
+<label class="btn btn-outline-primary rounded-pill"
+       for="diet-none">No preference</label>
 
-    <input type="radio" class="btn-check"
-           name="diet" id="diet-vegetarian"
-           value="vegetarian">
-    <label class="btn btn-outline-primary rounded-pill"
-           for="diet-vegetarian">Vegetarian</label>
+<input type="radio" class="btn-check"
+       name="diet" id="diet-vegetarian"
+       value="vegetarian"
+       {% if user and user['diet'] == 'vegetarian' %}checked{% endif %}>
+<label class="btn btn-outline-primary rounded-pill"
+       for="diet-vegetarian">Vegetarian</label>
 
-    <input type="radio" class="btn-check"
-           name="diet" id="diet-vegan"
-           value="vegan">
-    <label class="btn btn-outline-primary rounded-pill"
-           for="diet-vegan">Vegan</label>
+<input type="radio" class="btn-check"
+       name="diet" id="diet-vegan"
+       value="vegan"
+       {% if user and user['diet'] == 'vegan' %}checked{% endif %}>
+<label class="btn btn-outline-primary rounded-pill"
+       for="diet-vegan">Vegan</label>
 
-    <input type="radio" class="btn-check"
-           name="diet" id="diet-halal"
-           value="halal">
-    <label class="btn btn-outline-primary rounded-pill"
-           for="diet-halal">Halal</label>
+<input type="radio" class="btn-check"
+       name="diet" id="diet-halal"
+       value="halal"
+       {% if user and user['diet'] == 'halal' %}checked{% endif %}>
+<label class="btn btn-outline-primary rounded-pill"
+       for="diet-halal">Halal</label>
 
-    <input type="radio" class="btn-check"
-           name="diet" id="diet-gluten"
-           value="made_without_gluten">
-    <label class="btn btn-outline-primary rounded-pill"
-           for="diet-gluten">Made without gluten</label>
+<input type="radio" class="btn-check"
+       name="diet" id="diet-gluten"
+       value="made_without_gluten"
+       {% if user and user['diet'] == 'made_without_gluten' %}checked{% endif %}>
+<label class="btn btn-outline-primary rounded-pill"
+       for="diet-gluten">Made without gluten</label>
+
 
 </div>
 
@@ -282,54 +355,65 @@
     Avoid (allergens)
 </label>
 
+
 <div class="d-flex flex-wrap gap-2 mb-3">
 
     <input type="checkbox" class="btn-check"
-           id="avoid-milk" name="avoid" value="milk">
+           id="avoid-milk" name="avoid" value="milk"
+           {% if user and 'milk' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-milk">Milk</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-egg" name="avoid" value="egg">
+           id="avoid-egg" name="avoid" value="egg"
+           {% if user and 'egg' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-egg">Egg</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-wheat" name="avoid" value="wheat">
+           id="avoid-wheat" name="avoid" value="wheat"
+           {% if user and 'wheat' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-wheat">Wheat</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-gluten" name="avoid" value="gluten">
+           id="avoid-gluten" name="avoid" value="gluten"
+           {% if user and 'gluten' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-gluten">Gluten</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-soy" name="avoid" value="soy">
+           id="avoid-soy" name="avoid" value="soy"
+           {% if user and 'soy' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-soy">Soy</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-sesame" name="avoid" value="sesame">
+           id="avoid-sesame" name="avoid" value="sesame"
+           {% if user and 'sesame' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-sesame">Sesame</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-fish" name="avoid" value="fish">
+           id="avoid-fish" name="avoid" value="fish"
+           {% if user and 'fish' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-fish">Fish</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-shellfish" name="avoid" value="shellfish">
+           id="avoid-shellfish" name="avoid" value="shellfish"
+           {% if user and 'shellfish' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-shellfish">Shellfish</label>
 
     <input type="checkbox" class="btn-check"
-           id="avoid-pork" name="avoid" value="pork">
+           id="avoid-pork" name="avoid" value="pork"
+           {% if user and 'pork' in user['avoid'] %}checked{% endif %}>
     <label class="btn btn-outline-primary rounded-pill"
            for="avoid-pork">Pork</label>
 
 </div>
+
 
 
        
@@ -338,15 +422,17 @@
     <!-- Profile action buttons matching approved UI draft -->
 <div class="d-flex justify-content-end gap-2 mt-4 mb-3">
 
-    <a href="{{ url_for('home_routes.home') }}"
-       class="btn btn-outline-secondary px-4 py-2">
-        Back
-    </a>
+    
+<a href="{{ url_for('today_routes.today') if editing else url_for('home_routes.home') }}"
+   class="btn btn-outline-secondary px-4 py-2">
+    Back
+</a>
 
-    <button type="submit"
-            class="btn btn-primary px-4 py-2">
-        Save my profile
-    </button>
+<button type="submit"
+        class="btn btn-primary px-4 py-2">
+    {{ 'Save changes' if editing else 'Save my profile' }}
+</button>
+
 
 </div>
 
