@@ -237,3 +237,15 @@ The project builds on an earlier HungryHoyas prototype developed at the WeCode x
 **User interface:** Based on the team's approved HungryHoyas UI Drafts.
 
 **Disclaimer:** HungryHoyas is an independent Georgetown student project and is not affiliated with Georgetown Dining.
+
+
+
+## Application Screenshots
+
+### Homepage — Signed In
+
+![HungryHoyas Homepage](docs/screenshots/hungryhoyas-home-signed-in.png)
+
+### Today Dashboard — After Dining Hours
+
+![HungryHoyas Today Dashboard](docs/screenshots/hungryhoyas-today-closed.png)
