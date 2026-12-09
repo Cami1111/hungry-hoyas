@@ -1623,3 +1623,397 @@ def test_logged_dinner_has_no_next_target(tmp_path):
     assert b"Dinner already logged" in response.data
     assert b"Target for Dinner" not in response.data
     assert b"No active meal target" in response.data
+
+
+def test_prelunch_shows_ranked_menu_picks(monkeypatch):
+    """Pre-lunch builds lighter recommendations from actual menu items."""
+    from bs4 import BeautifulSoup
+    from web_app.routes import today_routes
+
+    monkeypatch.setattr(
+        today_routes,
+        "current_meal",
+        lambda: {
+            "meal": "Pre-lunch",
+            "is_open": True,
+            "closes_at": "11 AM",
+            "meals_left": 2,
+            "next_meal": "Lunch",
+        },
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["username"] = "teststudent"
+
+    response = client.get("/today")
+    page = response.get_data(as_text=True)
+    soup = BeautifulSoup(page, "html.parser")
+
+    assert response.status_code == 200
+    assert "Your top 3 pre-lunch picks" in page
+    assert "Target for Lunch" in page
+    assert "Target for Pre-lunch" not in page
+
+    cards = soup.select(
+        "#plate-carousel .hh-carousel-slide"
+    )
+
+    assert 1 <= len(cards) <= 3
+    assert all(
+        len(card.select(".hh-food-item")) == 2
+        for card in cards
+    )
+    assert "Pre-lunch pick" in page
+    assert soup.select_one("form.hh-log-form") is not None
+
+
+def test_prelunch_respects_vegan_gluten_exclusions(
+    tmp_path, monkeypatch
+):
+    """Pre-lunch respects saved diet and allergen choices."""
+    from app.db import create_user, init_db
+    from web_app.routes import today_routes
+
+    db_path = str(tmp_path / "prelunch.db")
+    init_db(db_path)
+
+    create_user(
+        "prelunch_student",
+        {
+            "calories": 2000,
+            "protein_g": 100,
+            "carbs_g": 250,
+            "fat_g": 65,
+        },
+        "vegan",
+        ["gluten"],
+        db_path=db_path,
+    )
+
+    monkeypatch.setattr(
+        today_routes,
+        "current_meal",
+        lambda: {
+            "meal": "Pre-lunch",
+            "is_open": True,
+            "closes_at": "11 AM",
+            "meals_left": 2,
+            "next_meal": "Lunch",
+        },
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["username"] = "prelunch_student"
+
+    response = client.get("/today")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Hash Brown Potatoes" in page
+    assert "Plain Bagel" not in page
+    assert "Scrambled Eggs" not in page
+
+
+def test_prelunch_log_does_not_block_lunch(
+    tmp_path, monkeypatch
+):
+    """Pre-lunch and Lunch can each be logged once."""
+    from datetime import datetime
+    from app.db import (
+        create_user, init_db, get_meals
+    )
+    from app.meal_times import EASTERN
+    from web_app.routes import today_routes
+
+    db_path = str(tmp_path / "prelunch_logging.db")
+    init_db(db_path)
+
+    create_user(
+        "prelunch_logger",
+        {
+            "calories": 2200,
+            "protein_g": 150,
+            "carbs_g": 250,
+            "fat_g": 70,
+        },
+        "",
+        [],
+        db_path=db_path,
+    )
+
+    state = {
+        "meal": "Pre-lunch",
+        "is_open": True,
+        "closes_at": "11 AM",
+        "meals_left": 2,
+        "next_meal": "Lunch",
+    }
+
+    monkeypatch.setattr(
+        today_routes,
+        "current_meal",
+        lambda: dict(state),
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["username"] = "prelunch_logger"
+
+    first_page = client.get("/today")
+    assert first_page.status_code == 200
+    assert b"pre-lunch picks" in first_page.data
+
+    result = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True,
+    )
+
+    assert result.status_code == 200
+    assert b"Pre-lunch already logged" in result.data
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    meals = get_meals(
+        "prelunch_logger",
+        date_str,
+        db_path=db_path,
+    )
+
+    assert len(meals) == 1
+    assert meals[0]["meal"] == "Pre-lunch"
+
+    # Pre-lunch must not use up Lunch's meal allowance.
+    expected_lunch_target = round(
+        (2200 - meals[0]["totals"]["calories"]) / 2
+    )
+
+    assert (
+        f"<h3>{expected_lunch_target}</h3>"
+        in result.get_data(as_text=True)
+    )
+
+    state.update({
+        "meal": "Lunch",
+        "is_open": True,
+        "closes_at": "4 PM",
+        "meals_left": 2,
+        "next_meal": "Dinner",
+    })
+
+    lunch_page = client.get("/today")
+    assert lunch_page.status_code == 200
+    assert b"Your top 3 lunch plates" in lunch_page.data
+
+    second = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True,
+    )
+
+    assert second.status_code == 200
+
+    meals = get_meals(
+        "prelunch_logger",
+        date_str,
+        db_path=db_path,
+    )
+
+    assert len(meals) == 2
+    assert [m["meal"] for m in meals] == [
+        "Pre-lunch", "Lunch"
+    ]
+
+
+
+def test_unlog_allows_new_choice(tmp_path):
+    """Undo allows a student to select a different plate."""
+
+    from datetime import datetime
+    from app.db import (
+        create_user, init_db, get_meals, get_meal_ids
+    )
+    from app.meal_times import EASTERN
+
+    db_path = str(tmp_path / "undo.db")
+    init_db(db_path)
+
+    create_user(
+        "undo_student",
+        {
+            "calories": 2200,
+            "protein_g": 150,
+            "carbs_g": 250,
+            "fat_g": 70,
+        },
+        "", [],
+        db_path=db_path,
+    )
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "undo_student"
+
+    assert client.get("/today").status_code == 200
+
+    first = client.post(
+        "/log",
+        data={"plate_index": "0"},
+        follow_redirects=True,
+    )
+
+    assert b"Plate added to your meal log!" in first.data
+    assert b"Undo log" in first.data
+
+    today = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    saved = get_meals(
+        "undo_student", today, db_path=db_path
+    )
+    assert len(saved) == 1
+
+    meal_id = get_meal_ids(
+        "undo_student", today, db_path=db_path
+    )[0]
+
+    with client.session_transaction() as s:
+        token = s["demo_undo_token"]
+
+    response = client.post(
+        "/unlog",
+        data={
+            "log_id": str(meal_id),
+            "undo_token": token,
+        },
+        follow_redirects=True,
+    )
+
+    assert (
+        b"Meal removed. You can choose another plate."
+        in response.data
+    )
+
+    assert get_meals(
+        "undo_student", today, db_path=db_path
+    ) == []
+
+    with client.session_transaction() as s:
+        assert s["demo_logged_plates"] == []
+
+    assert b"Option 1" in response.data
+
+    second = client.post(
+        "/log",
+        data={"plate_index": "1"},
+        follow_redirects=True,
+    )
+
+    assert b"Plate added to your meal log!" in second.data
+
+    replacement = get_meals(
+        "undo_student", today, db_path=db_path
+    )
+
+    assert len(replacement) == 1
+    assert replacement[0]["items"] != saved[0]["items"]
+
+
+def test_unlog_rejects_invalid_token(tmp_path):
+    """An invalid Undo token must not remove a meal."""
+
+    from datetime import datetime
+    from app.db import (
+        create_user, init_db, get_meals,
+        log_meal, get_meal_ids
+    )
+    from app.meal_times import EASTERN
+
+    db_path = str(tmp_path / "token.db")
+    init_db(db_path)
+
+    create_user(
+        "token_student",
+        {
+            "calories": 2000,
+            "protein_g": 100,
+            "carbs_g": 200,
+            "fat_g": 60,
+        },
+        "", [],
+        db_path=db_path,
+    )
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    log_meal(
+        "token_student",
+        date_str,
+        "Lunch",
+        [{"name": "Food"}],
+        {
+            "calories": 300,
+            "protein_g": 20,
+            "carbs_g": 30,
+            "fat_g": 10,
+        },
+        db_path=db_path,
+    )
+
+    meal_id = get_meal_ids(
+        "token_student", date_str, db_path=db_path
+    )[0]
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test",
+        "DATABASE_PATH": db_path,
+    })
+
+    client = app.test_client()
+
+    with client.session_transaction() as s:
+        s["username"] = "token_student"
+
+    client.get("/today")
+
+    response = client.post(
+        "/unlog",
+        data={
+            "log_id": meal_id,
+            "undo_token": "bad",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+
+    assert len(get_meals(
+        "token_student", date_str, db_path=db_path
+    )) == 1

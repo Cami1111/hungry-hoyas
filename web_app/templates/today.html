@@ -118,6 +118,27 @@
                             {{ plate['totals']['calories']|round|int }}
                             calories logged
                         </p>
+
+                        {% if plate.get('log_id') is not none %}
+                        <form action="{{ url_for('today_routes.unlog_plate') }}"
+                              method="POST"
+                              class="hh-unlog-form"
+                              onsubmit="return confirm('Remove this logged meal?')">
+
+                            <input type="hidden"
+                                   name="log_id"
+                                   value="{{ plate['log_id'] }}">
+
+                            <input type="hidden"
+                                   name="undo_token"
+                                   value="{{ undo_token }}">
+
+                            <button type="submit"
+                                    class="hh-unlog-button">
+                                Undo log
+                            </button>
+                        </form>
+                        {% endif %}
                     </div>
                 {% endfor %}
 
@@ -125,7 +146,10 @@
                 <div class="hh-empty-log">
                     <strong>No meals logged yet</strong>
                     <p>
-                        {% if meal_is_open %}
+                        {% if is_prelunch %}
+                            Review the available Pre-lunch foods below.
+                            Full plate logging resumes during Lunch.
+                        {% elif meal_is_open %}
                             Choose a plate below and tap
                             "I'm eating this" to track your progress.
                         {% else %}
@@ -145,6 +169,12 @@
             <p class="hh-panel-subheading">
                 Your {{ sample_meal|lower }} is logged.
                 This is your estimated target for the next meal.
+            </p>
+            {% elif is_prelunch %}
+            <p class="hh-panel-subheading">
+                Pre-lunch is a short service window.
+                This is your estimated target for the
+                upcoming Lunch, not Pre-lunch.
             </p>
             {% endif %}
 
@@ -194,6 +224,12 @@
             <h2>
                 {% if meal_is_logged %}
                     {{ sample_meal }} already logged
+                {% elif is_prelunch %}
+                    {% if plates %}
+                        Your top 3 pre-lunch picks
+                    {% else %}
+                        Currently available Pre-lunch foods
+                    {% endif %}
                 {% elif meal_is_open %}
                     Your top 3 {{ sample_meal|lower }} plates
                 {% else %}
@@ -423,10 +459,12 @@
                 </div>
 
                 <p>
-                    Breakfast plates have 1 protein, at least 1 fruit,
-                    and at most 1 carb. Other meals have 1 protein,
-                    at least 1 vegetable, and at most 1 carb.
-                    All plates follow your saved diet and allergens.
+                    Pre-lunch picks contain 1 protein, a compatible
+                    side and fruit when available and eligible; they are
+                    not complete balanced meals.
+                    Breakfast plates require at least 1 fruit.
+                    Lunch and Dinner plates require at least 1 vegetable.
+                    All options follow your saved diet and allergens.
                     A sweet treat adds one item from the Sweets station.
                     If a dish isn't being served, tap its swap icon to get
                     the closest match on today's menu in the same food group.
@@ -452,6 +490,48 @@
             {{ target_meal|lower }} service.
         {% endif %}
     </div>
+
+{% elif is_prelunch %}
+
+    <div class="hh-empty-state" role="status">
+        <strong>Pre-lunch is a limited service
+        (10:30–11:00 AM).</strong>
+        These foods are listed for Pre-lunch on Hoya Eats
+        and match your saved dietary preferences.
+        They are available choices, not ranked complete meals.
+        Refresh during Lunch service to see full
+        Lunch recommendations.
+    </div>
+
+    {% if pre_lunch_items %}
+    <div class="hh-prelunch-list"
+         aria-label="Available Pre-lunch foods">
+
+        {% for food in pre_lunch_items %}
+        <article class="hh-prelunch-entry">
+            <strong>{{ food['name'] }}</strong>
+
+            <span class="hh-prelunch-station">
+                {{ food['station'] }}
+            </span>
+
+            <div class="hh-prelunch-meta">
+                <span>{{ food['serving_size'] }}</span>
+                <span>
+                    {{ food['calories']|round|int }} cal
+                </span>
+            </div>
+        </article>
+        {% endfor %}
+
+    </div>
+    {% else %}
+    <div class="hh-empty-state" role="status">
+        No Pre-lunch foods with complete nutrition
+        match your saved dietary preferences.
+        Check Hoya Eats or come back for Lunch.
+    </div>
+    {% endif %}
 
 {% elif not meal_is_open %}
 
@@ -1193,6 +1273,68 @@ body:has(.hh-today) .navbar a:not(.navbar-brand) {
     display: block;
     margin-bottom: 6px;
 }
+
+/* Available Pre-lunch foods */
+
+.hh-prelunch-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.hh-prelunch-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid #e0e7ee;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+}
+
+.hh-prelunch-station {
+    font-size: 12px;
+    color: #607186;
+}
+
+.hh-prelunch-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #33465c;
+    font-size: 12px;
+}
+
+@media (max-width: 570px) {
+    .hh-prelunch-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Undo logged meal */
+
+.hh-unlog-form {
+    margin-top: 8px;
+}
+
+.hh-unlog-button {
+    border: 1px solid #c4d3e0;
+    border-radius: 8px;
+    background: white;
+    color: #15538a;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hh-unlog-button:hover {
+    background: #eef3f8;
+}
+
+/* End Undo */
 
 /* Tablet */
 

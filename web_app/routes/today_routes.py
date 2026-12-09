@@ -1,6 +1,8 @@
 """Today page routes for HungryHoyas."""
 
 from datetime import datetime
+from hmac import compare_digest
+from secrets import token_urlsafe
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -18,7 +20,13 @@ from flask import (
 )
 
 
-from app.db import get_user, get_meals, log_meal
+from app.db import (
+    get_user,
+    get_meals,
+    log_meal,
+    get_meal_ids,
+    delete_logged_meal,
+)
 from app.hoyaeats import MENU_COLUMNS, get_menu
 from web_app.menu_schedule import published_meal_status
 from app.meal_times import current_meal, EASTERN
@@ -41,6 +49,7 @@ DAILY_SESSION_KEYS = (
     "demo_plate_count",
     "demo_swap_item_ids",
     "demo_include_treat",
+    "demo_undo_token",
     "demo_active_meal",
 )
 
@@ -104,9 +113,19 @@ def snapshot_plate(plate):
 
 def load_service_menu(date_str, meal_info):
     """Load current-meal nutrition and published meal hours."""
+    requested_meal = meal_info["meal"]
+
+    # The fallback schedule leaves a gap before Lunch.
+    # Check Hoya Eats' separate Pre-lunch service first.
+    if (
+        requested_meal == "Lunch"
+        and not meal_info["is_open"]
+    ):
+        requested_meal = "Pre-lunch"
+
     menu = get_menu(
         date_str,
-        meal=meal_info["meal"],
+        meal=requested_meal,
     )
 
     posted = None
@@ -117,7 +136,7 @@ def load_service_menu(date_str, meal_info):
         if (
             posted is not None
             and posted["is_open"]
-            and posted["meal"] != meal_info["meal"]
+            and posted["meal"] != requested_meal
         ):
             menu = get_menu(
                 date_str,
@@ -199,6 +218,17 @@ def today():
         avoid=user["avoid"]
     )
 
+    # Pre-lunch is a separate limited Hoya Eats service.
+    is_prelunch = (
+        str(meal_info["meal"]).strip().casefold()
+        == "pre-lunch"
+    )
+
+    pre_lunch_items = (
+        lunch_items.to_dict("records")
+        if is_prelunch else []
+    )
+
 
     
     # Use the student's saved nutrition goals.
@@ -234,13 +264,15 @@ def today():
 
     target_meal = (
         meal_info.get("next_meal")
-        if meal_is_logged
+        if meal_is_logged or is_prelunch
         else meal_info["meal"]
     )
 
     remaining_meals = max(
         1,
-        meal_info["meals_left"] - int(meal_is_logged)
+        meal_info["meals_left"] - int(
+            meal_is_logged and not is_prelunch
+        )
     )
 
     target = meal_target(
@@ -267,12 +299,19 @@ def today():
         and not lunch_items["station"].astype(str)
             .str.strip().str.casefold().eq("sweets").any()
     ):
-        flash(
-            "No sweet treats match your dietary preferences "
-            "or allergen exclusions. Uncheck Add a sweet "
-            "treat to see regular plates.",
-            "warning",
-        )
+        if is_prelunch:
+            flash(
+                "No eligible sweets are available during "
+                "Pre-lunch. Showing regular picks instead.",
+                "warning",
+            )
+        else:
+            flash(
+                "No sweet treats match your dietary preferences "
+                "or allergen exclusions. Uncheck Add a sweet "
+                "treat to see regular plates.",
+                "warning",
+            )
 
 
     # Hide this meal's alternatives once it is logged.
@@ -385,6 +424,17 @@ def today():
         )
     ]
 
+    # Identify the individual saved meals for Undo.
+    if database_meals:
+        stored_ids = get_meal_ids(
+            username, date_str, db_path=db_path
+        )
+
+        for stored_meal, stored_id in zip(
+            database_meals, stored_ids
+        ):
+            stored_meal["log_id"] = stored_id
+
     # Calculate nutrition totals from logged demo plates.
     macros = ["calories", "protein_g", "carbs_g", "fat_g"]
 
@@ -397,6 +447,12 @@ def today():
 
 
     
+    undo_token = session.get("demo_undo_token")
+
+    if not undo_token:
+        undo_token = token_urlsafe(24)
+        session["demo_undo_token"] = undo_token
+
     return render_template(
         "today.html",
         username=username,
@@ -405,7 +461,10 @@ def today():
         sample_menu_count=len(lunch_items),
         sample_target=target,
         target_meal=target_meal,
+        undo_token=undo_token,
         meal_is_logged=meal_is_logged,
+        is_prelunch=is_prelunch,
+        pre_lunch_items=pre_lunch_items,
         plates=plates,
         logged_plates=logged_plates,
         logged_totals=logged_totals,
@@ -528,6 +587,125 @@ def log_plate():
 
     flash(
         "Plate added to your meal log!",
+        "success",
+    )
+
+    return redirect(today_url)
+
+
+@today_routes.route("/unlog", methods=["POST"])
+def unlog_plate():
+    """Remove one logged meal so another can be selected."""
+
+    username = session.get("username")
+
+    if not username:
+        return redirect(url_for("home_routes.home"))
+
+    today_url = url_for(
+        "today_routes.today",
+        include_treat=(
+            1 if session.get("demo_include_treat") else 0
+        ),
+    )
+
+    date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")
+
+    if session.get("demo_session_date") != date_str:
+        prepare_daily_session(date_str)
+
+        flash(
+            "Only today's meals can be undone.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    expected = session.get("demo_undo_token", "")
+    received = request.form.get("undo_token", "")
+
+    if not expected or not compare_digest(
+        str(expected), str(received)
+    ):
+        flash(
+            "Please refresh and try Undo again.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    log_id = request.form.get("log_id", type=int)
+
+    db_path = current_app.config.get(
+        "DATABASE_PATH", "data/hungry_hoyas.db"
+    )
+
+    ids = get_meal_ids(
+        username, date_str, db_path=db_path
+    )
+
+    if log_id is None or log_id not in ids:
+        flash(
+            "That logged meal is no longer available.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    saved = get_meals(
+        username, date_str, db_path=db_path
+    )
+    selected = saved[ids.index(log_id)]
+
+    removed = delete_logged_meal(
+        username,
+        date_str,
+        log_id,
+        db_path=db_path,
+    )
+
+    if not removed:
+        flash(
+            "Could not remove that meal.",
+            "warning",
+        )
+        return redirect(today_url)
+
+    # Remove only the matching session copy.
+    session_meals = session.get(
+        "demo_logged_plates", []
+    )
+
+    remaining = []
+    removed_copy = False
+
+    for meal in session_meals:
+        matches = (
+            meal.get("items") == selected["items"]
+            and meal.get("totals") == selected["totals"]
+            and meal.get(
+                "meal", selected["meal"]
+            ) == selected["meal"]
+        )
+
+        if matches and not removed_copy:
+            removed_copy = True
+            continue
+
+        remaining.append(meal)
+
+    session["demo_logged_plates"] = remaining
+
+    # Clear stale recommendations and swap selections.
+    for key in (
+        "logged_plate_indices",
+        "demo_swap_choices",
+        "demo_swap_context",
+        "demo_current_plates",
+        "demo_swap_item_ids",
+        "demo_active_meal",
+    ):
+        session.pop(key, None)
+
+    flash(
+        "Meal removed. You can choose another plate.",
         "success",
     )
 

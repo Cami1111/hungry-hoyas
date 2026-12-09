@@ -185,6 +185,10 @@ def recommend_plates(options_df, target, n=3, include_treat=False, meal=None):
         "fat_g": 1.0
     }
 
+    is_prelunch = str(meal or "").strip().casefold() in (
+        "pre-lunch", "prelunch"
+    )
+
     if n <= 0 or any(target[macro] <= 0 for macro in macros):
         return []
 
@@ -220,11 +224,30 @@ def recommend_plates(options_df, target, n=3, include_treat=False, meal=None):
             sides.append(food)
 
     if include_treat and not treats:
-        return []
+        if is_prelunch:
+            include_treat = False
+        else:
+            return []
 
     selected = []
 
-    side_counts = [1, 2] if include_treat else [2, 3]
+    pre_lunch_fruits = [
+        food for food in sides
+        if food["food_group"] == "fruit"
+    ]
+
+    pre_lunch_other_sides = [
+        food for food in sides
+        if food["food_group"] != "fruit"
+    ]
+
+    side_counts = (
+        [2] if is_prelunch
+        and pre_lunch_fruits
+        and pre_lunch_other_sides
+        else [1] if is_prelunch
+        else ([1, 2] if include_treat else [2, 3])
+    )
     treat_options = treats if include_treat else [None]
 
     for _ in range(n):
@@ -242,7 +265,23 @@ def recommend_plates(options_df, target, n=3, include_treat=False, meal=None):
                     if carb_count > 1:
                         continue
 
-                    if str(meal or "").strip().lower() == "breakfast":
+                    # Include an eligible fruit when available.
+                    if is_prelunch and pre_lunch_fruits:
+                        if not any(
+                            food["food_group"] == "fruit"
+                            for food in side_combo
+                        ):
+                            continue
+
+                        if pre_lunch_other_sides and not any(
+                            food["food_group"] != "fruit"
+                            for food in side_combo
+                        ):
+                            continue
+
+                    if is_prelunch:
+                        has_required_produce = True
+                    elif str(meal or "").strip().lower() == "breakfast":
                         has_required_produce = any(
                             food["food_group"] == "fruit"
                             for food in side_combo
@@ -304,7 +343,14 @@ def recommend_plates(options_df, target, n=3, include_treat=False, meal=None):
                                 "items": list(plate),
                                 "totals": totals,
                                 "score": score,
-                                "status": plate_status(totals, target)
+                                "status": (
+                                    {
+                                        "label": "Pre-lunch pick",
+                                        "color": "warning",
+                                    }
+                                    if is_prelunch
+                                    else plate_status(totals, target)
+                                )
                             }
 
         if best is None:

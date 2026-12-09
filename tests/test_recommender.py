@@ -686,3 +686,190 @@ def test_breakfast_uses_fruit_instead_of_vegetable():
     )
 
     assert lunch == []
+
+
+def test_prelunch_recommends_protein_and_one_side():
+    """Pre-lunch can form picks without vegetables or fruit."""
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "p1",
+            "name": "Scrambled Eggs",
+            "station": "Comfort",
+            "serving_size": "0.5 cup",
+            "calories": 200,
+            "protein_g": 17,
+            "carbs_g": 0,
+            "fat_g": 13,
+        },
+        {
+            "recipe_id": "p2",
+            "name": "Turkey Sausage Patty",
+            "station": "Comfort",
+            "serving_size": "1 each",
+            "calories": 90,
+            "protein_g": 7,
+            "carbs_g": 0,
+            "fat_g": 6,
+        },
+        {
+            "recipe_id": "p3",
+            "name": "Hash Brown Potatoes",
+            "station": "Comfort",
+            "serving_size": "0.5 cup",
+            "calories": 130,
+            "protein_g": 2,
+            "carbs_g": 21,
+            "fat_g": 4.5,
+        },
+        {
+            "recipe_id": "p4",
+            "name": "Plain Bagel",
+            "station": "Waffles/Bagel",
+            "serving_size": "1 each",
+            "calories": 260,
+            "protein_g": 9,
+            "carbs_g": 54,
+            "fat_g": 1.5,
+        },
+    ])
+
+    target = {
+        "calories": 600,
+        "protein_g": 35,
+        "carbs_g": 70,
+        "fat_g": 20,
+    }
+
+    picks = recommend_plates(
+        menu,
+        target,
+        n=3,
+        meal="Pre-lunch",
+    )
+
+    assert 1 <= len(picks) <= 3
+
+    for pick in picks:
+        assert len(pick["items"]) == 2
+
+        groups = [
+            food["food_group"]
+            for food in pick["items"]
+        ]
+
+        assert groups.count("protein") == 1
+        assert groups.count("carb") <= 1
+        assert pick["status"]["label"] == "Pre-lunch pick"
+
+    # Requesting an unavailable treat should not
+    # remove the ordinary Pre-lunch recommendations.
+    with_treat = recommend_plates(
+        menu,
+        target,
+        n=3,
+        meal="Pre-lunch",
+        include_treat=True,
+    )
+
+    assert len(with_treat) >= 1
+
+
+
+def test_prelunch_prefers_fruit_when_available():
+    """Use an eligible fruit as the third Pre-lunch item."""
+
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "p1",
+            "name": "Scrambled Eggs",
+            "station": "Comfort",
+            "serving_size": "1 cup",
+            "calories": 200,
+            "protein_g": 20,
+            "carbs_g": 4,
+            "fat_g": 12,
+        },
+        {
+            "recipe_id": "p2",
+            "name": "Hash Brown Potatoes",
+            "station": "Comfort",
+            "serving_size": "1 cup",
+            "calories": 160,
+            "protein_g": 2,
+            "carbs_g": 30,
+            "fat_g": 3,
+        },
+        {
+            "recipe_id": "p3",
+            "name": "Pineapple Chunks",
+            "station": "Fruit",
+            "serving_size": "1 cup",
+            "calories": 80,
+            "protein_g": 0,
+            "carbs_g": 20,
+            "fat_g": 0,
+        },
+    ])
+
+    goal = {
+        "calories": 600,
+        "protein_g": 35,
+        "carbs_g": 80,
+        "fat_g": 20,
+    }
+
+    picks = recommend_plates(
+        menu, goal, meal="Pre-lunch"
+    )
+
+    assert picks
+    assert all(len(p["items"]) == 3 for p in picks)
+
+    assert all(
+        any(
+            food["name"] == "Pineapple Chunks"
+            for food in pick["items"]
+        )
+        for pick in picks
+    )
+
+
+def test_prelunch_without_fruit_still_has_picks():
+    """Keep two-item picks if no eligible fruit exists."""
+
+    menu = pd.DataFrame([
+        {
+            "recipe_id": "p1",
+            "name": "Scrambled Eggs",
+            "station": "Comfort",
+            "serving_size": "1 cup",
+            "calories": 200,
+            "protein_g": 20,
+            "carbs_g": 4,
+            "fat_g": 12,
+        },
+        {
+            "recipe_id": "p2",
+            "name": "Hash Brown Potatoes",
+            "station": "Comfort",
+            "serving_size": "1 cup",
+            "calories": 160,
+            "protein_g": 2,
+            "carbs_g": 30,
+            "fat_g": 3,
+        },
+    ])
+
+    goal = {
+        "calories": 600,
+        "protein_g": 35,
+        "carbs_g": 80,
+        "fat_g": 20,
+    }
+
+    picks = recommend_plates(
+        menu, goal, meal="Pre-lunch"
+    )
+
+    assert picks
+    assert all(len(p["items"]) == 2 for p in picks)
