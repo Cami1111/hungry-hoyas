@@ -157,9 +157,19 @@
 
                 {% if current_page == 'home_routes.home' %}
 
-                    <a href="{{ url_for('profile_routes.profile') }}">
-                        Get Started
-                    </a>
+                    {% if session.get('username') %}
+                        <a href="{{ url_for('today_routes.today') }}">
+                            Today
+                        </a>
+
+                        <a href="{{ url_for('profile_routes.profile') }}">
+                            My profile
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('profile_routes.profile') }}">
+                            Get Started
+                        </a>
+                    {% endif %}
 
                     <a href="{{ url_for('home_routes.mission') }}">
                         Our Mission

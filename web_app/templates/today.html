@@ -125,12 +125,18 @@
                 <div class="hh-empty-log">
                     <strong>No meals logged yet</strong>
                     <p>
-                        Choose a plate below and tap
-                        "I'm eating this" to track your progress.
+                        {% if meal_is_open %}
+                            Choose a plate below and tap
+                            "I'm eating this" to track your progress.
+                        {% else %}
+                            Your progress will appear here after
+                            you log a meal during service.
+                        {% endif %}
                     </p>
                 </div>
             {% endif %}
 
+            {% if meal_is_open %}
             <h2 class="hh-target-heading">
                 Target for {{ sample_meal }}
             </h2>
@@ -156,6 +162,16 @@
                     <h3>{{ sample_target.fat_g|round|int }}g</h3>
                 </div>
             </div>
+            {% else %}
+            <h2 class="hh-target-heading">
+                No active meal target
+            </h2>
+
+            <p class="hh-panel-subheading">
+                Meal targets and recommendations will update
+                when Leo's is serving the next meal.
+            </p>
+            {% endif %}
         </article>
     </section>
 
@@ -164,8 +180,15 @@
              aria-label="Recommended plates">
 
         <div class="hh-recommendations-heading">
-            <h2>Your top 3 {{ sample_meal|lower }} plates</h2>
+            <h2>
+                {% if meal_is_open %}
+                    Your top 3 {{ sample_meal|lower }} plates
+                {% else %}
+                    Recommendations resume when Leo's opens
+                {% endif %}
+            </h2>
 
+            {% if meal_is_open %}
             <form action="{{ url_for('today_routes.today') }}"
                   method="GET"
                   class="hh-treat-form">
@@ -180,6 +203,7 @@
                     Add a sweet treat
                 </label>
             </form>
+            {% endif %}
         </div>
 
         <p class="visually-hidden">

@@ -35,8 +35,8 @@
 
         <div class="hh-home-actions">
             <a class="hh-home-button hh-home-primary"
-               href="{{ url_for('profile_routes.profile') }}">
-                Get Started
+               href="{{ url_for('today_routes.today') if session.get('username') else url_for('profile_routes.profile') }}">
+                {{ 'Go to Today' if session.get('username') else 'Get Started' }}
             </a>
 
             <a class="hh-home-button hh-home-secondary"
@@ -118,6 +118,19 @@
 
         <div class="hh-home-login-divider"></div>
 
+        {% if session.get('username') %}
+            <p class="hh-home-login-label">
+                Signed in as {{ session.get('username') }}
+            </p>
+
+            <div class="hh-home-actions">
+                <a class="hh-home-button hh-home-primary"
+                   href="{{ url_for('today_routes.today') }}">
+                    Continue to Today
+                </a>
+            </div>
+
+        {% else %}
         <form action="{{ url_for('home_routes.login') }}"
               method="POST">
 
@@ -139,6 +152,7 @@
                 </button>
             </div>
         </form>
+        {% endif %}
     </section>
 </div>
 
