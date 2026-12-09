@@ -1,103 +1,336 @@
 
 {% extends "bootstrap_layout.html" %}
-
 {% block content %}
 
-<!-- Homepage layout matching approved UI drafts -->
-<div class="row align-items-center g-5 py-4">
+<div class="hh-home">
 
-    <!-- LEFT: Homepage introduction -->
-    <div class="col-lg-7">
-
-        <p class="text-uppercase fw-semibold mb-3"
-           style="font-size: 0.85rem;
-                  letter-spacing: 0.12em;
-                  color: #0f4b86;">
-            The Table at Leo's
+    <section class="hh-home-intro">
+        <p class="hh-home-eyebrow">
+            THE TABLE AT LEO'S
         </p>
 
-        <h1 class="display-4 fw-bold mb-4">
-            Eat smarter in the dining hall.
-        </h1>
+        <h1>Eat smarter in the dining hall</h1>
 
-        <p class="lead mb-4">
+        <p class="hh-home-description">
             Build the best plate from today's menu at Leo's,
             matched to your calorie and macro goals.
         </p>
 
-        <div class="mb-4">
-            <p>✓ See every meal and station on the menu</p>
-            <p>✓ Hit your macros without guessing</p>
-            <p>✓ Filter for vegetarian, halal and allergens</p>
+        <ul class="hh-home-benefits">
+            <li>
+                <span class="hh-home-check">✓</span>
+                See every meal and station on the menu
+            </li>
+
+            <li>
+                <span class="hh-home-check">✓</span>
+                Hit your macros without guessing
+            </li>
+
+            <li>
+                <span class="hh-home-check">✓</span>
+                Filter for vegetarian, halal and allergens
+            </li>
+        </ul>
+
+        <div class="hh-home-actions">
+            <a class="hh-home-button hh-home-primary"
+               href="{{ url_for('profile_routes.profile') }}">
+                Get Started
+            </a>
+
+            <a class="hh-home-button hh-home-secondary"
+               href="{{ url_for('home_routes.mission') }}">
+                Our Mission
+            </a>
         </div>
 
-        <a href="/profile"
-           class="btn btn-primary btn-lg me-2">
-            Get Started
-        </a>
+        <p class="hh-home-disclaimer">
+            Not affiliated with Georgetown Dining
+        </p>
+    </section>
 
-        <a href="/mission"
-           class="btn btn-outline-secondary btn-lg">
-            Our Mission
-        </a>
+    <section class="hh-home-login"
+             aria-label="Existing student sign in">
 
-    </div>
+        <img class="hh-home-hero-logo"
+             src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
+             alt="HungryHoyas bulldog logo">
 
-    <!-- RIGHT: Logo and login card -->
-    <div class="col-lg-5">
+        {% if menu_summary %}
+            <p class="hh-home-menu-summary">
+                {% if menu_summary.source == 'website' %}
+                    Today at The Table:
+                {% else %}
+                    Today's saved menu at The Table:
+                {% endif %}
 
-        <div class="card border-0 shadow-sm rounded-4 p-4">
+                {{ menu_summary.meal_periods }} meal periods,
+                {{ menu_summary.stations }} station labels,
+                {{ menu_summary.listings }} menu listings.
+            </p>
 
-            <div class="card-body text-center">
+            <p class="hh-home-source">
+                {% if menu_summary.source == 'website' %}
+                    Menu checked
+                {% else %}
+                    Saved menu updated
+                {% endif %}
 
-                <!-- Bulldog logo -->
-                <img
-                    src="{{ url_for('static', filename='img/hungryhoyas-logo.png') }}"
-                    alt="HungryHoyas bulldog logo"
-                    class="img-fluid d-block mx-auto mb-4"
-                    style="width: 235px;
-                           max-width: 100%;
-                           height: auto;"
-                >
+                at {{ menu_summary.time_label }} ET.
+                Source:
+                <a href="https://www.hoyaeats.com/locations/fresh-food-company/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Hoya Hospitality
+                </a>.
+            </p>
 
-                <hr class="my-4">
+        {% else %}
+            <p class="hh-home-menu-summary">
+                Today's menu counts are temporarily unavailable.
+            </p>
+        {% endif %}
 
-                <h5 class="fw-bold">Already set up?</h5>
+        <div class="hh-home-login-divider"></div>
 
-                <p class="small text-muted mb-3">
-                    Enter your username to continue.
-                </p>
+        <form action="{{ url_for('home_routes.login') }}"
+              method="POST">
 
-                <!-- came from ChatGPT: responsive login form -->
-                <form action="/login" method="POST">
+            <label class="hh-home-login-label"
+                   for="hh-username">
+                Already set up? Enter your username
+            </label>
 
-                    <div class="d-flex flex-column flex-sm-row gap-2">
+            <div class="hh-home-login-row">
+                <input id="hh-username"
+                       type="text"
+                       name="username"
+                       autocomplete="username"
+                       placeholder="username"
+                       required>
 
-                        <input
-                            type="text"
-                            name="username"
-                            class="form-control flex-grow-1"
-                            style="min-width: 0;"
-                            placeholder="Username"
-                            required
-                        >
-
-                        <button
-                            type="submit"
-                            class="btn btn-primary px-4 flex-shrink-0">
-                            Continue
-                        </button>
-
-                    </div>
-
-                </form>
-
+                <button type="submit">
+                    Continue
+                </button>
             </div>
-
-        </div>
-
-    </div>
-
+        </form>
+    </section>
 </div>
 
+<style>
+body:has(.hh-home) main.container {
+    max-width: none;
+    padding: 0 40px !important;
+}
+
+.hh-home {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) minmax(0, 410px);
+    align-items: center;
+    gap: 140px;
+    max-width: 1190px;
+    margin: 0 auto 0 0;
+    padding: 70px 0 85px;
+}
+
+.hh-home-eyebrow {
+    margin: 0 0 13px;
+    color: #13548c;
+    font-size: 14px;
+    letter-spacing: .085em;
+    font-weight: 800;
+}
+
+.hh-home-intro h1 {
+    max-width: 640px;
+    margin: 0 0 18px;
+    font-size: clamp(40px, 4.35vw, 57px);
+    letter-spacing: -.045em;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.hh-home-description {
+    color: #52647a;
+    font-size: 19px;
+    max-width: 550px;
+    line-height: 1.45;
+    margin-bottom: 25px;
+}
+
+.hh-home-benefits {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 33px;
+    display: grid;
+    gap: 12px;
+}
+
+.hh-home-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.hh-home-check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #e5f6ed;
+    color: #168255;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.hh-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hh-home-button {
+    min-width: 140px;
+    text-align: center;
+    border-radius: 12px;
+    padding: 13px 24px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    border: 1px solid #d7e1ec;
+}
+
+.hh-home-primary {
+    background: #15538b;
+    color: #fff;
+    border-color: #15538b;
+}
+
+.hh-home-primary:hover {
+    background: #0c3a64;
+    color: #fff;
+}
+
+.hh-home-secondary {
+    color: #0b2946;
+    background: #fff;
+}
+
+.hh-home-secondary:hover {
+    background: #eaf1f8;
+    color: #0b2946;
+}
+
+.hh-home-disclaimer {
+    color: #6b8097;
+    font-size: 13px;
+    margin: 25px 0 0;
+}
+
+.hh-home-login {
+    background: #fff;
+    border: 1px solid #e3eaf2;
+    box-shadow: 0 17px 34px rgba(26, 45, 66, .07);
+    border-radius: 27px;
+    padding: 29px 30px 30px;
+    width: 100%;
+}
+
+.hh-home-hero-logo {
+    display: block;
+    width: min(260px, 100%);
+    height: 260px;
+    object-fit: contain;
+    margin: 0 auto 6px;
+}
+
+.hh-home-menu-summary {
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    color: #607286;
+    margin: 0 0 10px;
+}
+
+.hh-home-source {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+}
+
+.hh-home-source a {
+    color: #15538b;
+}
+
+.hh-home-login-divider {
+    border-top: 1px solid #e4eaf1;
+    margin: 0 0 19px;
+}
+
+.hh-home-login-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13.5px;
+    font-weight: 750;
+    color: #173554;
+}
+
+.hh-home-login-row {
+    display: flex;
+    gap: 8px;
+}
+
+.hh-home-login-row input {
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d5e0eb;
+    border-radius: 12px;
+    background: #fff;
+    color: #0b2946;
+}
+
+.hh-home-login-row button {
+    flex: none;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 19px;
+    font-weight: 750;
+    background: #0b2946;
+    color: #fff;
+}
+
+@media (max-width: 1050px) {
+    .hh-home {
+        grid-template-columns: minmax(0, 1fr) minmax(330px, 410px);
+        gap: 34px;
+    }
+}
+
+@media (max-width: 790px) {
+    body:has(.hh-home) main.container {
+        padding: 0 22px !important;
+    }
+
+    .hh-home {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 45px 0;
+    }
+
+    .hh-home-login {
+        max-width: 410px;
+        margin: 0 auto;
+    }
+}
+</style>
 {% endblock %}

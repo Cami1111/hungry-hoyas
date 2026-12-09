@@ -1,484 +1,926 @@
 
 {% extends "bootstrap_layout.html" %}
-
 {% block content %}
+{% set saved_profile = (user['profile'] or {}) if user else {} %}
+{% set saved_goals = user['goals'] if user else {} %}
+{% set saved_height = (saved_profile.get('height_in', 0) or 0)|float %}
+{% set selected_mode = saved_profile.get('goal_mode', 'calculate') %}
 
-<!-- Profile heading matching approved UI drafts -->
-<div class="mb-4 mx-auto" style="max-width: 800px;">
-
-    <p class="text-uppercase fw-semibold mb-2"
-       style="font-size: 0.85rem;
-              letter-spacing: 0.1em;
-              color: #0f4b86;">
-        {{ 'My Profile' if editing else 'One-Time Setup' }}
-    </p>
-
-    
-<h1 class="display-5 fw-bold mb-2">
-    {% if editing %}
-        Edit your profile
-    {% else %}
-        Set up your profile
-    {% endif %}
-</h1>
-
-
-    
-<p class="text-muted mb-0">
-    {% if editing %}
-        Update your nutrition goals and preferences.
-        Your changes will be used for future meal recommendations.
-    {% else %}
-        You only do this once. After that, HungryHoyas
-        knows the time, the meal and what you've
-        already eaten today.
-    {% endif %}
-</p>
-
-
-</div>
-
-<form action="/profile" method="POST"
-      class="mx-auto"
-      style="max-width: 800px;">
-
-    <!-- Card 1: About You -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <!-- Profile section heading matching UI draft -->
-<div class="d-flex align-items-start gap-3 mb-3">
-
-    <span class="d-flex align-items-center justify-content-center
-                 rounded-circle text-white fw-bold flex-shrink-0"
-          style="width: 34px;
-                 height: 34px;
-                 background-color: #0f4b86;">
-        1
-    </span>
-
-    <div>
-        <h2 class="h5 fw-bold mb-1">About you</h2>
-
-        <p class="small text-muted mb-0">
-            Pick a username so we can find your profile next time.
+<div class="hh-profile">
+    <header class="hh-profile-heading">
+        <p class="hh-eyebrow">
+            {{ 'MY PROFILE' if editing else 'ONE-TIME SETUP' }}
         </p>
-    </div>
 
-</div>
+        <h1>
+            {{ 'Edit your profile' if editing else 'Set up your profile' }}
+        </h1>
 
-        
-<label class="form-label">Username</label>
-<input type="text" name="username"
-       class="form-control"
-       placeholder="Enter a username"
-       value="{{ user['username'] if user else '' }}"
-       {% if editing %}readonly{% endif %}
-       required>
-
-    </div>
-
-    <!-- Card 2: Your Goals -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <!-- Profile section 2 matching UI draft -->
-<div class="d-flex align-items-start gap-3 mb-3">
-
-    <span class="d-flex align-items-center justify-content-center
-                 rounded-circle text-white fw-bold flex-shrink-0"
-          style="width: 34px;
-                 height: 34px;
-                 background-color: #0f4b86;">
-        2
-    </span>
-
-    <div>
-        <h2 class="h5 fw-bold mb-1">Your goals</h2>
-
-        <p class="small text-muted mb-0">
-            Set once. We split them across your meals each day.
+        <p>
+            {% if editing %}
+                Update your nutrition goals and preferences.
+                Your changes will be used for future meal recommendations.
+            {% else %}
+                You only do this once. After that, HungryHoyas knows
+                the time, the meal and what you've already eaten today.
+            {% endif %}
         </p>
-    </div>
+    </header>
 
+    <form id="hh-profile-form"
+          action="{{ url_for('profile_routes.profile') }}"
+          method="POST">
+
+        <!-- CARD 1: ABOUT YOU -->
+        <section class="hh-profile-card">
+            <div class="hh-section-heading">
+                <span class="hh-step-number">1</span>
+
+                <div>
+                    <h2>About you</h2>
+                    <p>
+                        Pick a username so we can find your
+                        profile next time.
+                    </p>
+                </div>
+            </div>
+
+            <label class="hh-field-label"
+                   for="hh-username">
+                Username
+            </label>
+
+            <input class="hh-control"
+                   id="hh-username"
+                   type="text"
+                   name="username"
+                   autocomplete="username"
+                   placeholder="Enter a username"
+                   value="{{ user['username'] if user else '' }}"
+                   {% if editing %}readonly{% endif %}
+                   required>
+
+            <p class="hh-field-hint">
+                No password needed. Don't use your NetID
+                or any real password.
+            </p>
+        </section>
+
+        <!-- CARD 2: YOUR GOALS -->
+        <section class="hh-profile-card">
+            <div class="hh-section-heading">
+                <span class="hh-step-number">2</span>
+
+                <div>
+                    <h2>Your goals</h2>
+                    <p>
+                        Set once. We split them across
+                        your meals each day.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Goal mode tabs -->
+            <div class="hh-goal-tabs"
+                 role="group"
+                 aria-label="Choose how to set nutrition goals">
+
+                <label class="hh-goal-tab">
+                    <input type="radio"
+                           name="goal_mode"
+                           value="calculate"
+                           {% if selected_mode != 'manual' %}checked{% endif %}>
+                    <span>Calculate my macros</span>
+                </label>
+
+                <label class="hh-goal-tab">
+                    <input type="radio"
+                           name="goal_mode"
+                           value="manual"
+                           {% if selected_mode == 'manual' %}checked{% endif %}>
+                    <span>I know my macros</span>
+                </label>
+            </div>
+
+            <!-- Calculated goals -->
+            <div id="calculated-fields"
+                 {% if selected_mode == 'manual' %}hidden{% endif %}>
+
+                <div class="hh-calc-grid">
+
+                    <div class="hh-field">
+                        <label class="hh-field-label"
+                               for="hh-age">
+                            Age
+                        </label>
+
+                        <input class="hh-control"
+                               type="number"
+                               id="hh-age"
+                               name="age"
+                               min="1"
+                               max="120"
+                               step="1"
+                               placeholder="20"
+                               value="{{ saved_profile.get('age', '') }}">
+                    </div>
+
+                    <div class="hh-field">
+                        <label class="hh-field-label"
+                               for="hh-sex">
+                            Sex
+                        </label>
+
+                        <select class="hh-control"
+                                name="sex"
+                                id="hh-sex">
+                            <option value="">Select</option>
+
+                            <option value="female"
+                                {% if saved_profile.get('sex') == 'female' %}selected{% endif %}>
+                                Female
+                            </option>
+
+                            <option value="male"
+                                {% if saved_profile.get('sex') == 'male' %}selected{% endif %}>
+                                Male
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Height in feet and inches -->
+                    <div class="hh-field">
+                        <span class="hh-field-label">
+                            Height
+                        </span>
+
+                        <div class="hh-height-fields">
+                            <input class="hh-control"
+                                   type="number"
+                                   name="height_ft"
+                                   id="hh-height-ft"
+                                   min="1"
+                                   max="8"
+                                   step="1"
+                                   placeholder="5"
+                                   aria-label="Height in feet"
+                                   value="{{ (saved_height // 12)|int if saved_height > 0 else '' }}">
+
+                            <span>ft</span>
+
+                            <input class="hh-control"
+                                   type="number"
+                                   name="height_inches"
+                                   id="hh-height-inches"
+                                   min="0"
+                                   max="11.9"
+                                   step="0.1"
+                                   placeholder="6"
+                                   aria-label="Additional height in inches"
+                                   value="{{ (saved_height % 12)|round(1)|string|replace('.0', '') if saved_height > 0 else '' }}">
+
+                            <span>in</span>
+                        </div>
+                    </div>
+
+                    <div class="hh-field">
+                        <label class="hh-field-label"
+                               for="hh-weight">
+                            Weight
+                        </label>
+
+                        <div class="hh-weight-field">
+                            <input class="hh-control"
+                                   type="number"
+                                   id="hh-weight"
+                                   name="weight_lb"
+                                   min="1"
+                                   step="0.1"
+                                   placeholder="140"
+                                   value="{{ saved_profile.get('weight_lb', '') }}">
+
+                            <span>lbs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hh-calc-bottom">
+
+                    <div class="hh-field">
+                        <label class="hh-field-label"
+                               for="hh-activity">
+                            Activity level
+                        </label>
+
+                        <select class="hh-control"
+                                name="activity"
+                                id="hh-activity">
+
+                            <option value="">
+                                Select activity level
+                            </option>
+
+                            <option value="sedentary"
+                                {% if saved_profile.get('activity') == 'sedentary' %}selected{% endif %}>
+                                Sedentary
+                            </option>
+
+                            <option value="light"
+                                {% if saved_profile.get('activity') == 'light' %}selected{% endif %}>
+                                Lightly active
+                            </option>
+
+                            <option value="moderate"
+                                {% if saved_profile.get('activity') == 'moderate' %}selected{% endif %}>
+                                Moderately active
+                            </option>
+
+                            <option value="very"
+                                {% if saved_profile.get('activity') == 'very' %}selected{% endif %}>
+                                Very active
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="hh-field">
+                        <label class="hh-field-label"
+                               for="hh-goal">
+                            Goal
+                        </label>
+
+                        <select class="hh-control"
+                                name="goal"
+                                id="hh-goal">
+
+                            <option value="">
+                                Select your goal
+                            </option>
+
+                            <option value="cut"
+                                {% if saved_profile.get('goal') == 'cut' %}selected{% endif %}>
+                                Lose weight
+                            </option>
+
+                            <option value="maintain"
+                                {% if saved_profile.get('goal') == 'maintain' %}selected{% endif %}>
+                                Maintain
+                            </option>
+
+                            <option value="bulk"
+                                {% if saved_profile.get('goal') == 'bulk' %}selected{% endif %}>
+                                Gain weight
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Python-calculated live preview -->
+                <p class="hh-estimate"
+                   aria-live="polite">
+
+                    Estimated daily goals:
+                    <strong id="hh-goals-preview">
+                        Enter your information above to calculate
+                    </strong>
+                </p>
+            </div>
+
+            <!-- Manual macro goals -->
+            <div id="manual-fields"
+                 {% if selected_mode != 'manual' %}hidden{% endif %}>
+
+                <div class="hh-manual-grid">
+
+                    {% for key, label, example in [
+                        ('calories', 'Daily Calories', '2200'),
+                        ('protein_g', 'Protein (g)', '150'),
+                        ('carbs_g', 'Carbs (g)', '250'),
+                        ('fat_g', 'Fat (g)', '70')
+                    ] %}
+
+                        <div class="hh-field">
+                            <label class="hh-field-label"
+                                   for="hh-{{ key }}">
+                                {{ label }}
+                            </label>
+
+                            <input class="hh-control"
+                                   type="number"
+                                   name="{{ key }}"
+                                   id="hh-{{ key }}"
+                                   min="1"
+                                   step="1"
+                                   placeholder="{{ example }}"
+                                   value="{{ saved_goals.get(key, '') }}">
+                        </div>
+
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- CARD 3: PREFERENCES -->
+        <section class="hh-profile-card">
+            <div class="hh-section-heading">
+                <span class="hh-step-number">3</span>
+
+                <div>
+                    <h2>Preferences</h2>
+                    <p>
+                        Set once. Every recommendation follows these.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Diet -->
+            <fieldset class="hh-choice-fieldset">
+                <legend class="hh-field-label">
+                    Diet
+                </legend>
+
+                <div class="hh-diet-choices">
+
+                    {% for value, title in [
+                        ('', 'No preference'),
+                        ('vegetarian', 'Vegetarian'),
+                        ('vegan', 'Vegan'),
+                        ('halal', 'Halal'),
+                        ('made_without_gluten', 'Made without gluten')
+                    ] %}
+
+                        <label class="hh-diet-choice">
+                            <input type="radio"
+                                   name="diet"
+                                   value="{{ value }}"
+                                   {% if (user['diet'] if user else '') == value %}checked{% endif %}>
+
+                            <span>{{ title }}</span>
+                        </label>
+
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <!-- Allergens -->
+            <fieldset class="hh-choice-fieldset hh-allergen-fieldset">
+
+                <legend class="hh-field-label">
+                    Avoid (allergens)
+                </legend>
+
+                <div class="hh-allergen-choices">
+
+                    {% for value, title in [
+                        ('milk', 'Milk'),
+                        ('egg', 'Egg'),
+                        ('wheat', 'Wheat'),
+                        ('gluten', 'Gluten'),
+                        ('soy', 'Soy'),
+                        ('sesame', 'Sesame'),
+                        ('fish', 'Fish'),
+                        ('shellfish', 'Shellfish'),
+                        ('pork', 'Pork')
+                    ] %}
+
+                        <label class="hh-allergen-choice">
+                            <input type="checkbox"
+                                   name="avoid"
+                                   value="{{ value }}"
+                                   {% if user and value in user['avoid'] %}checked{% endif %}>
+
+                            <span>{{ title }}</span>
+                        </label>
+
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </section>
+
+        <!-- Bottom action buttons -->
+        <div class="hh-profile-actions">
+
+            <a class="hh-back"
+               href="{{ url_for('today_routes.today') if editing else url_for('home_routes.home') }}">
+                Back
+            </a>
+
+            <button class="hh-save"
+                    type="submit">
+                {{ 'Save changes' if editing else 'Save my profile' }}
+            </button>
+        </div>
+
+    </form>
 </div>
 
-        <!-- macro selection tabs matching UI draft -->
-<div class="d-inline-flex gap-1 p-1 rounded-3 mb-3"
-     style="background-color: #eaf1f8;"
-     role="group"
-     aria-label="Choose how to set nutrition goals">
-
-    
-<input type="radio"
-       class="btn-check"
-       name="goal_mode"
-       id="goal-calculate"
-       value="calculate"
-       autocomplete="off"
-       {% if not user or not user['profile'] or user['profile'].get('goal_mode') != 'manual' %}checked{% endif %}>
-
-
-    <label class="btn btn-outline-primary border-0 fw-semibold"
-           for="goal-calculate">
-        Calculate my macros
-    </label>
-
-    
-<input type="radio"
-       class="btn-check"
-       name="goal_mode"
-       id="goal-manual"
-       value="manual"
-       autocomplete="off"
-       {% if user and user['profile'] and user['profile'].get('goal_mode') == 'manual' %}checked{% endif %}>
-
-
-    <label class="btn btn-outline-primary border-0 fw-semibold"
-           for="goal-manual">
-        I know my macros
-    </label>
-
-</div>
-
-        
-<!-- Inputs for calculating nutrition goals -->
-<div id="calculated-fields" class="row g-3 mt-3">
-
-    <div class="col-md-6">
-        <label class="form-label">Age</label>
-        <input type="number" name="age"
-               class="form-control"
-               min="1" placeholder="e.g. 20">
-               value="{{ user['profile'].get('age', '') if user and user['profile'] else '' }}">
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Sex</label>
-        <
-<select name="sex" class="form-select">
-    <option value="">Select</option>
-    <option value="female"
-        {% if user and user['profile'] and user['profile'].get('sex') == 'female' %}selected{% endif %}>
-        Female
-    </option>
-    <option value="male"
-        {% if user and user['profile'] and user['profile'].get('sex') == 'male' %}selected{% endif %}>
-        Male
-    </option>
-</select>
-
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Height (inches)</label>
-        <input type="number" name="height_in"
-            class="form-control"
-             min="1" step="0.1"
-             placeholder="e.g. 65"
-            value="{{ user['profile'].get('height_in', '') if user and user['profile'] else '' }}">
-
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Weight (lbs)</label>
-        <input type="number" name="weight_lb"
-               class="form-control"
-               min="1" step="0.1"
-               placeholder="e.g. 140"
-               value="{{ user['profile'].get('weight_lb', '') if user and user['profile'] else '' }}">
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Activity Level</label>
-        
-<select name="activity" class="form-select">
-    <option value="">Select activity level</option>
-    <option value="sedentary"
-        {% if user and user['profile'] and user['profile'].get('activity') == 'sedentary' %}selected{% endif %}>
-        Sedentary
-    </option>
-    <option value="light"
-        {% if user and user['profile'] and user['profile'].get('activity') == 'light' %}selected{% endif %}>
-        Light
-    </option>
-    <option value="moderate"
-        {% if user and user['profile'] and user['profile'].get('activity') == 'moderate' %}selected{% endif %}>
-        Moderate
-    </option>
-    <option value="very"
-        {% if user and user['profile'] and user['profile'].get('activity') == 'very' %}selected{% endif %}>
-        Very active
-    </option>
-</select>
-
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Your Goal</label>
-        
-<select name="goal" class="form-select">
-    <option value="">Select your goal</option>
-    <option value="cut"
-        {% if user and user['profile'] and user['profile'].get('goal') == 'cut' %}selected{% endif %}>
-        Lose weight
-    </option>
-    <option value="maintain"
-        {% if user and user['profile'] and user['profile'].get('goal') == 'maintain' %}selected{% endif %}>
-        Maintain weight
-    </option>
-    <option value="bulk"
-        {% if user and user['profile'] and user['profile'].get('goal') == 'bulk' %}selected{% endif %}>
-        Gain weight
-    </option>
-</select>
-
-    </div>
-
-</div>
-
-
-
-<!-- Manual nutrition goal inputs -->
-<div id="manual-fields" class="row g-3 mt-3 d-none">
-
-    
-    <div class="col-md-6">
-        <label class="form-label">Daily Calories</label>
-        <input type="number" name="calories"
-               class="form-control"
-               min="1" placeholder="e.g. 2200"
-               value="{{ user['goals']['calories'] if user else '' }}">
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Protein (g)</label>
-        <input type="number" name="protein_g"
-               class="form-control"
-               min="0" placeholder="e.g. 150"
-               value="{{ user['goals']['protein_g'] if user else '' }}">
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Carbs (g)</label>
-        <input type="number" name="carbs_g"
-               class="form-control"
-               min="0" placeholder="e.g. 250"
-               value="{{ user['goals']['carbs_g'] if user else '' }}">
-    </div>
-
-    <div class="col-md-6">
-        <label class="form-label">Fat (g)</label>
-        <input type="number" name="fat_g"
-               class="form-control"
-               min="0" placeholder="e.g. 70"
-               value="{{ user['goals']['fat_g'] if user else '' }}">
-    </div>
-
-
-</div>
-    </div>
-
-
-    <!-- Card 3: Preferences -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <!-- Profile section 3 matching UI draft -->
-<div class="d-flex align-items-start gap-3 mb-3">
-
-    <span class="d-flex align-items-center justify-content-center
-                 rounded-circle text-white fw-bold flex-shrink-0"
-          style="width: 34px;
-                 height: 34px;
-                 background-color: #0f4b86;">
-        3
-    </span>
-
-    <div>
-        <h2 class="h5 fw-bold mb-1">Preferences</h2>
-
-        <p class="small text-muted mb-0">
-            Set once. Every recommendation follows these.
-        </p>
-    </div>
-
-</div>
-
-        
-<!-- Diet selection pills matching approved UI draft -->
-<label class="form-label fw-semibold d-block mb-2">
-    Diet
-</label>
-
-<div class="d-flex flex-wrap gap-2 mb-4"
-     role="radiogroup"
-     aria-label="Dietary preference">
-
-    
-<input type="radio" class="btn-check"
-       name="diet" id="diet-none"
-       value=""
-       {% if not user or not user['diet'] %}checked{% endif %}>
-<label class="btn btn-outline-primary rounded-pill"
-       for="diet-none">No preference</label>
-
-<input type="radio" class="btn-check"
-       name="diet" id="diet-vegetarian"
-       value="vegetarian"
-       {% if user and user['diet'] == 'vegetarian' %}checked{% endif %}>
-<label class="btn btn-outline-primary rounded-pill"
-       for="diet-vegetarian">Vegetarian</label>
-
-<input type="radio" class="btn-check"
-       name="diet" id="diet-vegan"
-       value="vegan"
-       {% if user and user['diet'] == 'vegan' %}checked{% endif %}>
-<label class="btn btn-outline-primary rounded-pill"
-       for="diet-vegan">Vegan</label>
-
-<input type="radio" class="btn-check"
-       name="diet" id="diet-halal"
-       value="halal"
-       {% if user and user['diet'] == 'halal' %}checked{% endif %}>
-<label class="btn btn-outline-primary rounded-pill"
-       for="diet-halal">Halal</label>
-
-<input type="radio" class="btn-check"
-       name="diet" id="diet-gluten"
-       value="made_without_gluten"
-       {% if user and user['diet'] == 'made_without_gluten' %}checked{% endif %}>
-<label class="btn btn-outline-primary rounded-pill"
-       for="diet-gluten">Made without gluten</label>
-
-
-</div>
-
-
-        
-<!-- Allergen selection pills matching UI draft -->
-<label class="form-label d-block mb-2">
-    Avoid (allergens)
-</label>
-
-
-<div class="d-flex flex-wrap gap-2 mb-3">
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-milk" name="avoid" value="milk"
-           {% if user and 'milk' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-milk">Milk</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-egg" name="avoid" value="egg"
-           {% if user and 'egg' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-egg">Egg</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-wheat" name="avoid" value="wheat"
-           {% if user and 'wheat' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-wheat">Wheat</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-gluten" name="avoid" value="gluten"
-           {% if user and 'gluten' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-gluten">Gluten</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-soy" name="avoid" value="soy"
-           {% if user and 'soy' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-soy">Soy</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-sesame" name="avoid" value="sesame"
-           {% if user and 'sesame' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-sesame">Sesame</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-fish" name="avoid" value="fish"
-           {% if user and 'fish' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-fish">Fish</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-shellfish" name="avoid" value="shellfish"
-           {% if user and 'shellfish' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-shellfish">Shellfish</label>
-
-    <input type="checkbox" class="btn-check"
-           id="avoid-pork" name="avoid" value="pork"
-           {% if user and 'pork' in user['avoid'] %}checked{% endif %}>
-    <label class="btn btn-outline-primary rounded-pill"
-           for="avoid-pork">Pork</label>
-
-</div>
-
-
-
-       
-    </div>
-
-    <!-- Profile action buttons matching approved UI draft -->
-<div class="d-flex justify-content-end gap-2 mt-4 mb-3">
-
-    
-<a href="{{ url_for('today_routes.today') if editing else url_for('home_routes.home') }}"
-   class="btn btn-outline-secondary px-4 py-2">
-    Back
-</a>
-
-<button type="submit"
-        class="btn btn-primary px-4 py-2">
-    {{ 'Save changes' if editing else 'Save my profile' }}
-</button>
-
-
-</div>
-
-</form>
-
-<script>
-// JavaScript to switch between nutrition goal input modes.
-
-const goalModes = document.querySelectorAll(
-    'input[name="goal_mode"]'
-);
-
-const calculatedFields = document.getElementById(
-    "calculated-fields"
-);
-
-const manualFields = document.getElementById(
-    "manual-fields"
-);
-
-function updateGoalMode() {
-    const manual = document.querySelector(
-        'input[name="goal_mode"]:checked'
-    ).value === "manual";
-
-    calculatedFields.classList.toggle("d-none", manual);
-    manualFields.classList.toggle("d-none", !manual);
-
-    calculatedFields.querySelectorAll("input, select")
-        .forEach(field => {
-            field.disabled = manual;
-            field.required = !manual;
-        });
-
-    manualFields.querySelectorAll("input")
-        .forEach(field => {
-            field.disabled = !manual;
-            field.required = manual;
-        });
+<style>
+/* Profile Setup: approved UI Drafts, page 2 */
+
+body:has(.hh-profile) {
+    background: #f5f8fd;
 }
 
-goalModes.forEach(radio => {
-    radio.addEventListener("change", updateGoalMode);
-});
+body:has(.hh-profile) main.container {
+    max-width: none;
+    padding: 34px 20px 70px !important;
+}
 
-updateGoalMode();
+.hh-profile {
+    max-width: 770px;
+    margin: 0 auto;
+    color: #0b2946;
+}
+
+.hh-profile [hidden] {
+    display: none !important;
+}
+
+.hh-profile-heading {
+    margin: 0 0 21px;
+}
+
+.hh-eyebrow {
+    margin: 0 0 6px;
+    color: #13558a;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .075em;
+}
+
+.hh-profile-heading h1 {
+    margin: 0 0 7px;
+    font-size: clamp(29px, 4.3vw, 38px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+
+.hh-profile-heading > p:last-child {
+    max-width: 725px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #536579;
+}
+
+.hh-profile-card {
+    padding: 24px;
+    margin: 0 0 21px;
+    background: #fff;
+    border: 1px solid #e0e8f0;
+    border-radius: 19px;
+    box-shadow: 0 6px 18px rgba(20, 48, 80, .03);
+}
+
+.hh-section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.hh-step-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    background: #15558c;
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.hh-section-heading h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.hh-section-heading p {
+    color: #667689;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.45;
+}
+
+.hh-field-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #15334e;
+    font-weight: 750;
+}
+
+.hh-control {
+    display: block;
+    width: 100%;
+    height: 39px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid #d5e0eb;
+    color: #132f4b;
+    background: #fff;
+    font-size: 14px;
+}
+
+.hh-control:focus {
+    outline: 2px solid #8cb5dc;
+    outline-offset: 1px;
+}
+
+.hh-control[readonly] {
+    background: #f7f9fc;
+}
+
+.hh-field-hint {
+    font-size: 12px;
+    color: #607187;
+    margin: 8px 0 0;
+}
+
+.hh-goal-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: #edf3f9;
+    border-radius: 11px;
+    margin-bottom: 18px;
+}
+
+.hh-goal-tab {
+    display: block;
+    position: relative;
+    cursor: pointer;
+}
+
+.hh-goal-tab input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.hh-goal-tab span {
+    display: block;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #12304a;
+    font-weight: 750;
+    border-radius: 8px;
+}
+
+.hh-goal-tab input:checked + span {
+    background: #13558d;
+    color: #fff;
+}
+
+.hh-goal-tab input:focus-visible + span {
+    outline: 2px solid #14568e;
+    outline-offset: 2px;
+}
+
+.hh-calc-grid {
+    display: grid;
+    grid-template-columns: .92fr .95fr 1.12fr .93fr;
+    gap: 12px;
+    align-items: end;
+}
+
+.hh-calc-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 13px;
+}
+
+.hh-height-fields {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hh-height-fields .hh-control {
+    min-width: 0;
+}
+
+.hh-height-fields span,
+.hh-weight-field span {
+    font-size: 12px;
+    white-space: nowrap;
+    color: #67778a;
+}
+
+.hh-weight-field {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.hh-weight-field .hh-control {
+    min-width: 0;
+}
+
+.hh-manual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.hh-estimate {
+    margin: 14px 0 0;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: #ecf2f9;
+    color: #284663;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.hh-estimate strong {
+    color: #143554;
+}
+
+.hh-choice-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.hh-choice-fieldset legend {
+    float: none;
+    width: auto;
+    padding: 0;
+}
+
+.hh-diet-choices,
+.hh-allergen-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hh-diet-choice,
+.hh-allergen-choice {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid #d3e0ec;
+    background: #fff;
+    color: #27425b;
+    border-radius: 25px;
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+.hh-diet-choice input,
+.hh-allergen-choice input {
+    margin: 0;
+    accent-color: #15558c;
+}
+
+.hh-diet-choice:has(input:checked) {
+    border-color: #15558c;
+    background: #edf4fc;
+}
+
+.hh-allergen-choice {
+    border-radius: 9px;
+    padding: 9px 11px;
+}
+
+.hh-allergen-choice:has(input:checked) {
+    border-color: #15558c;
+    background: #edf4fc;
+}
+
+.hh-allergen-fieldset {
+    margin-top: 20px;
+}
+
+.hh-profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 11px;
+    margin-top: 6px;
+}
+
+.hh-back,
+.hh-save {
+    display: inline-block;
+    border-radius: 10px;
+    padding: 12px 21px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.hh-back {
+    border: 1px solid #d3dfeb;
+    background: #fff;
+    color: #163752;
+}
+
+.hh-save {
+    border: 1px solid #15558c;
+    background: #15558c;
+    color: #fff;
+    cursor: pointer;
+}
+
+.hh-back:hover {
+    background: #edf3f9;
+    color: #163752;
+}
+
+.hh-save:hover {
+    background: #0d406d;
+}
+
+@media (max-width: 670px) {
+    .hh-profile-card {
+        padding: 19px;
+    }
+
+    .hh-calc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hh-calc-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .hh-profile-heading h1 {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 430px) {
+    .hh-calc-grid,
+    .hh-manual-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hh-goal-tabs {
+        width: 100%;
+    }
+
+    .hh-goal-tab {
+        flex: 1;
+        text-align: center;
+    }
+
+    .hh-goal-tab span {
+        padding: 10px 7px;
+    }
+}
+</style>
+
+<script>
+(function () {
+    const form = document.getElementById('hh-profile-form');
+    const calculation = document.getElementById('calculated-fields');
+    const manualFields = document.getElementById('manual-fields');
+    const preview = document.getElementById('hh-goals-preview');
+
+    const goalModes = [
+        ...form.querySelectorAll('input[name="goal_mode"]')
+    ];
+
+    const inputs = [
+        ...calculation.querySelectorAll('input, select')
+    ];
+
+    const manualInputs = [
+        ...manualFields.querySelectorAll('input')
+    ];
+
+    let debounceId;
+    let latestRequest = 0;
+
+    function selectedMode() {
+        return form.querySelector(
+            'input[name="goal_mode"]:checked'
+        ).value;
+    }
+
+    function updateMode() {
+        const manual = selectedMode() === 'manual';
+
+        calculation.hidden = manual;
+        manualFields.hidden = !manual;
+
+        inputs.forEach(input => {
+            input.disabled = manual;
+            input.required = !manual;
+        });
+
+        manualInputs.forEach(input => {
+            input.disabled = !manual;
+            input.required = manual;
+        });
+
+        if (!manual) {
+            updatePreview();
+        }
+    }
+
+    function updatePreview() {
+        clearTimeout(debounceId);
+
+        const values = Object.fromEntries(
+            new FormData(form).entries()
+        );
+
+        const feet = Number(values.height_ft);
+        const inches = Number(values.height_inches);
+        const height = feet * 12 + inches;
+        const age = Number(values.age);
+        const weight = Number(values.weight_lb);
+
+        if (
+            selectedMode() !== 'calculate' ||
+            !values.age ||
+            !values.sex ||
+            !values.height_ft ||
+            values.height_inches === '' ||
+            !values.weight_lb ||
+            !values.activity ||
+            !values.goal ||
+            !(
+                age > 0 &&
+                weight > 0 &&
+                feet > 0 &&
+                inches >= 0 &&
+                inches < 12 &&
+                height > 0
+            )
+        ) {
+            preview.textContent =
+                'Enter your information above to calculate';
+
+            ++latestRequest;
+            return;
+        }
+
+        preview.textContent = 'Calculating…';
+
+        const requestNumber = ++latestRequest;
+
+        debounceId = setTimeout(async () => {
+            const query = new URLSearchParams({
+                age: values.age,
+                sex: values.sex,
+                height_in: String(height),
+                weight_lb: values.weight_lb,
+                activity: values.activity,
+                goal: values.goal
+            });
+
+            try {
+                const response = await fetch(
+                    {{ url_for('profile_routes.estimate')|tojson }}
+                    + '?' + query.toString()
+                );
+
+                if (!response.ok) {
+                    throw new Error('Invalid inputs');
+                }
+
+                const goals = await response.json();
+
+                if (requestNumber !== latestRequest) {
+                    return;
+                }
+
+                preview.textContent =
+                    goals.calories + ' cal · ' +
+                    goals.protein_g + ' g P · ' +
+                    goals.carbs_g + ' g C · ' +
+                    goals.fat_g + ' g F';
+
+            } catch (error) {
+                if (requestNumber === latestRequest) {
+                    preview.textContent =
+                        'Unable to calculate. Check your inputs.';
+                }
+            }
+        }, 250);
+    }
+
+    goalModes.forEach(input => {
+        input.addEventListener('change', updateMode);
+    });
+
+    inputs.forEach(input => {
+        input.addEventListener('input', updatePreview);
+        input.addEventListener('change', updatePreview);
+    });
+
+    updateMode();
+})();
 </script>
 
 {% endblock %}

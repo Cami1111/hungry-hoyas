@@ -563,7 +563,7 @@ def test_demo_meal_logging():
     )
 
     assert response.status_code == 200
-    assert b"Plate added to your demo meal log!" in response.data
+    assert b"Plate added to your meal log!" in response.data
     assert b"Logged Plate 1" in response.data
 
     # Check that the selection was stored in the session.

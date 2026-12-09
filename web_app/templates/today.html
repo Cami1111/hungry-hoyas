@@ -394,7 +394,16 @@
                 </p>
             </div>
 
-        {% elif not meal_is_open %}
+        
+{% elif not menu_available %}
+
+    <div class="hh-empty-state" role="status">
+        Today's menu is temporarily unavailable.
+        Please try again later.
+    </div>
+
+{% elif not meal_is_open %}
+
 
             <div class="hh-empty-state" role="status">
                 <strong>Leo's is currently closed.</strong>
@@ -1083,11 +1092,16 @@ body:has(.hh-today) .navbar a:not(.navbar-brand) {
 
 /* Bottom status legend */
 
+
 .hh-explainer {
     margin: 21px 0 0;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #eaf1f8;
     font-size: 13px;
     color: #4c6175;
 }
+
 
 .hh-legend {
     display: flex;
@@ -1259,15 +1273,21 @@ body:has(.hh-today) .navbar a:not(.navbar-brand) {
             timeZone: 'America/New_York'
         }).format(date).replace(',', '');
 
-        const closingTime = {{ {'Breakfast':'10:30 AM','Lunch':'4 PM','Dinner':'8 PM'}.get(sample_meal, '')|tojson }};
+        
+const closingTime = {{ meal_closes_at|tojson }};
+const menuAvailable = {{ menu_available|tojson }};
+const hoursVerified = {{ hours_verified|tojson }};
+const mealName = {{ sample_meal|upper|tojson }};
+const isOpen = {{ meal_is_open|tojson }};
 
-        const openStatus = {{ meal_is_open|tojson }}
-            ? (
-                {{ sample_meal|upper|tojson }} +
-                ' IS OPEN' +
-                (closingTime ? ' UNTIL ' + closingTime : '')
-            )
-            : ({{ sample_meal|upper|tojson }} + ' IS CLOSED');
+const openStatus = !menuAvailable
+    ? "TODAY'S MENU UNAVAILABLE"
+    : !hoursVerified
+        ? mealName + " HOURS UNVERIFIED"
+        : isOpen
+            ? mealName + " IS OPEN" +
+              (closingTime ? " UNTIL " + closingTime : "")
+            : mealName + " IS CLOSED";
 
         metaEl.textContent =
             formatted.toUpperCase().replace(' AT ', ' · ') +

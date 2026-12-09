@@ -294,6 +294,7 @@ def today():
     }
 
 
+    
     return render_template(
         "today.html",
         username=username,
@@ -305,11 +306,12 @@ def today():
         logged_plates=logged_plates,
         logged_totals=logged_totals,
         daily_goals=goals,
-        include_treat=include_treat
-
-
-
+        include_treat=include_treat,
+        menu_available=not menu.empty,
+        hours_verified=False,
+        meal_closes_at=None,
     )
+
 
 
 
@@ -380,7 +382,7 @@ def log_plate():
         logged.append(plate_index)
         session["logged_plate_indices"] = logged
 
-        flash("Plate added to your demo meal log!", "success")
+        flash("Plate added to your meal log!", "success")
     
 
     return redirect(
