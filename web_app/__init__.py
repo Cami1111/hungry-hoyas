@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask
 
 
-# came from ChatGPT: optional test settings and a missing-secret check.
+#optional test settings and a missing-secret check.
 def create_app(test_config=None):
     """Create and configure the HungryHoyas Flask application."""
     load_dotenv()

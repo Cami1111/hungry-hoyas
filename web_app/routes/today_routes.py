@@ -311,7 +311,7 @@ def today():
     # Read saved plate snapshots instead of current recommendations.
     logged_plates = session.get("demo_logged_plates")
 
-    # came from ChatGPT: migrate older index-only demo sessions.
+    #migrate older index-only demo sessions.
     if logged_plates is None:
         previous_indices = session.get("logged_plate_indices", [])
         current_plates = session.get("demo_current_plates", [])
