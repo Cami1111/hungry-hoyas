@@ -24,46 +24,67 @@ Students can also select dietary preferences, indicate allergens to avoid, and e
 
 Profiles are stored in a local SQLite database.
 
+
 ### 2. Daily dining menu
 
-HungryHoyas retrieves menu information from Hoya Hospitality, including:
+HungryHoyas retrieves live menu and nutrition information from Hoya Hospitality, including:
 
 - Meal periods and dining stations
 - Food names and serving sizes
 - Calories, protein, carbohydrates, and fat
 - Dietary labels and allergens
 
-The application uses Eastern Time to determine the relevant meal and checks published dining hours when available.
+The application uses Eastern Time to identify the current dining period and checks published meal hours when available.
 
-Menu information is cached locally by date. The application also handles closed dining hours and unavailable menus.
+To improve performance, the application prioritizes nutrition information for the current meal rather than retrieving nutrition for the entire day at once. Menu information is cached locally by date, with nutrition results saved progressively.
+
+The application also handles unavailable menus, closed dining hours, and the limited Pre-lunch service period.
 
 ### 3. Personalized meal recommendations
 
-The recommendation algorithm filters the available menu based on the student's selected meal, dietary preferences, and allergens.
+HungryHoyas filters the current dining menu using the student's saved nutrition goals, dietary preferences, and allergens.
 
-It builds and ranks balanced plates using the student's remaining daily nutrition goals.
+The recommendation algorithm builds and ranks up to three food combinations based on remaining daily calorie and macronutrient targets.
 
-The Today Dashboard displays up to three recommended plates in an interactive carousel.
+Recommendation rules vary by meal period:
 
-Each plate includes food names, dining stations, serving sizes, nutrition totals, and a status badge indicating how closely it matches the target.
+- **Breakfast:** One protein, at least one fruit, and no more than one classified carbohydrate item.
+- **Pre-lunch:** One protein and one compatible side, with fruit included when available and eligible. These are lighter meal picks rather than complete balanced plates.
+- **Lunch and Dinner:** One protein, at least one vegetable, and no more than one classified carbohydrate item.
+
+The Today Dashboard presents recommendations in an interactive three-card carousel.
+
+Each recommendation displays food names, dining stations, serving sizes, nutrition totals, and a status indicator. All recommendations respect the student's saved dietary restrictions.
+
+When no qualifying recommendations are available, the application displays an appropriate message rather than suggesting unsuitable foods.
 
 ### 4. Food swaps and sweet treats
 
-Students can swap a recommended food item for an alternative in the same food group when an appropriate replacement is available.
+Students can swap individual recommended foods for eligible alternatives from the current menu.
 
-They can also enable "Add a sweet treat" to include a dessert in their meal recommendations.
+Food swaps use POST requests and preserve the replacement after refreshing the page. Swaps must remain within the same classified food group and respect the application's eligibility restrictions.
 
-Recommendations and nutrition totals update to reflect changes.
+Students can also select "Add a sweet treat" to include a dessert from the Sweets station when an eligible option is available.
+
+The application updates the recommended plate's nutrition totals after a successful swap.
 
 ### 5. Meal logging and daily progress
 
-Students can select "I'm eating this" to log a recommended plate.
+Students can select "I'm eating this" to log their chosen recommendation.
 
-Meal logs are saved in SQLite and contribute to the daily nutrition progress display.
+Meal logs are saved in SQLite and include individual food items, serving information, and nutrition totals.
 
-The dashboard tracks calories, protein, carbohydrates, and fat consumed against daily goals.
+The application supports:
 
-Saved meal logs remain available after signing out and signing back in. Daily session information resets when the date changes.
+- One confirmed plate per meal period to prevent accidental duplicate logging.
+- An "Undo log" button to remove an incorrectly selected meal.
+- The ability to choose and log a different plate after undoing a selection.
+- Automatic recalculation of daily calorie and macronutrient progress.
+- Updated nutrition targets for the next remaining meal.
+- Separate Pre-lunch and Lunch logging.
+- Saved meal history that persists after logout and login.
+
+Daily session information resets at the calendar-day boundary while previously saved meals remain stored in SQLite.
 
 ## Technology Stack
 
