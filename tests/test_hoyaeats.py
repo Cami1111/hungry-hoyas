@@ -113,3 +113,158 @@ def test_get_menu_fills_gaps_in_todays_cache(tmp_path, monkeypatch):
 
     saved_again = get_menu("2026-11-30", data_dir=tmp_path)
     assert saved_again["calories"].notna().all()
+
+
+def test_get_menu_only_hydrates_active_meal(
+    tmp_path, monkeypatch
+):
+    """Breakfast must not fetch Lunch nutrition."""
+    import pandas as pd
+
+    sample = pd.DataFrame([
+        {
+            "recipe_id": "101",
+            "name": "Breakfast Eggs",
+            "meal_period": "Breakfast",
+            "meal_hours": "7am-10:30am",
+            "station": "Comfort",
+            "dietary": "vegetarian",
+            "allergens": "egg",
+        },
+        {
+            "recipe_id": "202",
+            "name": "Lunch Broccoli",
+            "meal_period": "Lunch",
+            "meal_hours": "11am-4pm",
+            "station": "Vegetables",
+            "dietary": "vegan",
+            "allergens": "",
+        },
+    ], columns=MENU_COLUMNS)
+
+    calls = []
+    downloads = []
+
+    def fake_html(date_str):
+        downloads.append(date_str)
+        return "<sample menu>"
+
+    def fake_recipe(recipe_id):
+        calls.append(str(recipe_id))
+        return fake_nutrition(recipe_id)
+
+    monkeypatch.setattr(
+        hoyaeats, "fetch_menu_html", fake_html
+    )
+    monkeypatch.setattr(
+        hoyaeats, "parse_menu_html",
+        lambda html: sample.copy()
+    )
+    monkeypatch.setattr(
+        hoyaeats, "fetch_nutrition_with_retries",
+        fake_recipe
+    )
+    monkeypatch.setattr(
+        hoyaeats.time, "sleep",
+        lambda seconds: None
+    )
+
+    breakfast = get_menu(
+        "2026-12-09",
+        data_dir=tmp_path,
+        meal="Breakfast",
+    )
+
+    assert calls == ["101"]
+    assert len(breakfast) == 2
+
+    assert breakfast.loc[
+        breakfast["recipe_id"] == "101",
+        "calories"
+    ].notna().all()
+
+    assert breakfast.loc[
+        breakfast["recipe_id"] == "202",
+        "calories"
+    ].isna().all()
+
+    assert (
+        tmp_path / "menu_2026-12-09.csv"
+    ).exists()
+
+    lunch = get_menu(
+        "2026-12-09",
+        data_dir=tmp_path,
+        meal="Lunch",
+    )
+
+    assert calls == ["101", "202"]
+    assert lunch["calories"].notna().all()
+    assert len(downloads) == 1
+
+
+def test_menu_cache_survives_failed_nutrition_lookup(
+    tmp_path, monkeypatch
+):
+    """Preserve the menu when a nutrition lookup fails."""
+    import pandas as pd
+
+    sample = pd.DataFrame([{
+        "recipe_id": "301",
+        "name": "Breakfast Food",
+        "meal_period": "Breakfast",
+        "meal_hours": "7am-10:30am",
+        "station": "Comfort",
+        "dietary": "",
+        "allergens": "",
+    }], columns=MENU_COLUMNS)
+
+    downloads = []
+
+    def fake_html(date_str):
+        downloads.append(date_str)
+        return "<sample>"
+
+    monkeypatch.setattr(
+        hoyaeats, "fetch_menu_html", fake_html
+    )
+    monkeypatch.setattr(
+        hoyaeats, "parse_menu_html",
+        lambda html: sample.copy()
+    )
+    monkeypatch.setattr(
+        hoyaeats, "fetch_nutrition_with_retries",
+        lambda recipe_id: None
+    )
+    monkeypatch.setattr(
+        hoyaeats.time, "sleep",
+        lambda seconds: None
+    )
+
+    first = get_menu(
+        "2026-12-09",
+        data_dir=tmp_path,
+        meal="Breakfast",
+    )
+
+    assert first["calories"].isna().all()
+    assert (
+        tmp_path / "menu_2026-12-09.csv"
+    ).exists()
+
+    monkeypatch.setattr(
+        hoyaeats,
+        "fetch_nutrition_with_retries",
+        fake_nutrition,
+    )
+
+    second = get_menu(
+        "2026-12-09",
+        data_dir=tmp_path,
+        meal="Breakfast",
+    )
+
+    assert second["calories"].notna().all()
+    assert len(downloads) == 1
+
+

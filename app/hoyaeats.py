@@ -124,27 +124,66 @@ def fetch_nutrition_with_retries(recipe_id, tries=3):
     return None
 
 
-def add_nutrition(menu):
-    """Fills in serving size and macros for every row that is still missing them.
-    Each recipe is looked up once, even if it is served at several meals."""
-    missing_ids = menu.loc[menu["calories"].isna(), "recipe_id"].unique()
-    nutrition_rows = []
-    for recipe_id in missing_ids:
-        nutrition = fetch_nutrition_with_retries(recipe_id)
-        if nutrition:
-            nutrition["recipe_id"] = recipe_id
-            nutrition_rows.append(nutrition)
-        time.sleep(0.5)  # be polite to the server
+def add_nutrition(menu, meal=None, on_update=None):
+    """Fill nutrition for one meal or the full menu.
 
-    if not nutrition_rows:
+    Reuse identical recipe IDs across meal periods.
+    Save completed lookups progressively when requested.
+    """
+    if menu.empty:
         return menu
 
-    found = pd.DataFrame(nutrition_rows).set_index("recipe_id")
     menu = menu.copy()
-    for column in NUTRITION_COLUMNS:
-        looked_up = menu["recipe_id"].map(found[column])
-        menu[column] = menu[column].astype(object).where(menu[column].notna(), looked_up)
-    menu[MACRO_COLUMNS] = menu[MACRO_COLUMNS].astype(float)
+    menu["recipe_id"] = menu["recipe_id"].astype(str)
+    menu["serving_size"] = menu["serving_size"].astype(object)
+
+    for column in MACRO_COLUMNS:
+        menu[column] = pd.to_numeric(
+            menu[column], errors="coerce"
+        )
+
+    missing = menu[MACRO_COLUMNS].isna().any(axis=1)
+
+    if meal is not None:
+        missing &= (
+            menu["meal_period"]
+            .astype(str).str.strip().str.casefold()
+            == str(meal).strip().casefold()
+        )
+
+    for recipe_id in menu.loc[missing, "recipe_id"].unique():
+        same_recipe = menu["recipe_id"] == str(recipe_id)
+
+        completed = menu.loc[
+            same_recipe
+            & menu[MACRO_COLUMNS].notna().all(axis=1)
+        ]
+
+        if not completed.empty:
+            nutrition = completed.iloc[0][
+                NUTRITION_COLUMNS
+            ].to_dict()
+        else:
+            nutrition = fetch_nutrition_with_retries(
+                recipe_id
+            )
+            time.sleep(0.2)
+
+        if not nutrition:
+            continue
+
+        for column in NUTRITION_COLUMNS:
+            value = nutrition.get(column)
+
+            if value is None or pd.isna(value):
+                continue
+
+            empty_rows = same_recipe & menu[column].isna()
+            menu.loc[empty_rows, column] = value
+
+        if on_update is not None:
+            on_update(menu)
+
     return menu
 
 
@@ -163,24 +202,78 @@ def saved_today(path):
 def read_cached_menu(path):
     """Reads a saved menu CSV with ids as text and blank labels as empty text."""
     menu = pd.read_csv(path, dtype={"recipe_id": str})
-    menu[["dietary", "allergens"]] = menu[["dietary", "allergens"]].fillna("")
+    for label in ("dietary", "allergens"):
+        menu[label] = menu[label].astype("string").fillna("")
     return menu
 
 
-def get_menu(date_str, data_dir="data"):
-    """Returns the menu for a date like '2026-11-30' as a DataFrame with MENU_COLUMNS.
-    Cached in data/menu_<date>.csv and refetched daily. Items whose nutrition lookup
-    failed are looked up again on the next call, and the cache is updated.
-    Returns an empty DataFrame with the same columns if no menu is posted."""
+def _save_cached_menu(menu, path):
+    """Atomically save menu data, including partial nutrition."""
+    import tempfile
+
+    directory = os.path.dirname(os.fspath(path)) or "."
+    os.makedirs(directory, exist_ok=True)
+    temp_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=directory,
+            prefix=".menu_",
+            suffix=".tmp",
+            delete=False,
+        ) as temp:
+            temp_path = temp.name
+            menu.to_csv(temp, index=False)
+
+        os.replace(temp_path, path)
+
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
+def get_menu(date_str, data_dir="data", meal=None):
+    """Return the menu and nutrition for the requested meal.
+
+    Preserve full-day listings and published hours.
+    Save the menu before requesting nutrition.
+    Without meal, retain the original full-day behavior.
+    """
     path = cache_path(date_str, data_dir)
+
     if saved_today(path):
         menu = read_cached_menu(path)
+
     else:
-        menu = parse_menu_html(fetch_menu_html(date_str))
+        menu = parse_menu_html(
+            fetch_menu_html(date_str)
+        )
+
         if menu.empty:
             return menu
 
-    if menu["calories"].isna().any():
-        menu = add_nutrition(menu)
-        menu.to_csv(path, index=False)
+        _save_cached_menu(menu, path)
+
+    missing = menu[MACRO_COLUMNS].isna().any(axis=1)
+
+    if meal is not None:
+        missing &= (
+            menu["meal_period"]
+            .astype(str).str.strip().str.casefold()
+            == str(meal).strip().casefold()
+        )
+
+    if missing.any():
+        menu = add_nutrition(
+            menu,
+            meal=meal,
+            on_update=lambda data: _save_cached_menu(
+                data, path
+            ),
+        )
+
+        _save_cached_menu(menu, path)
+
     return menu

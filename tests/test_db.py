@@ -76,3 +76,59 @@ def test_log_and_get_meals(db_path):
 
 def test_get_meals_empty_day(db_path):
     assert get_meals("hoya1", "2026-12-07", db_path=db_path) == []
+
+
+def test_delete_logged_meal_scopes_user_and_date(db_path):
+    """Undo cannot delete another user's or date's meal."""
+
+    from app.db import (
+        get_meal_ids, delete_logged_meal
+    )
+
+    items = [{"name": "Eggs"}]
+    totals = {
+        "calories": 200,
+        "protein_g": 17,
+        "carbs_g": 0,
+        "fat_g": 13,
+    }
+
+    log_meal(
+        "alice", "2026-12-09", "Breakfast",
+        items, totals, db_path=db_path
+    )
+    log_meal(
+        "bob", "2026-12-09", "Breakfast",
+        items, totals, db_path=db_path
+    )
+    log_meal(
+        "alice", "2026-12-08", "Breakfast",
+        items, totals, db_path=db_path
+    )
+
+    meal_id = get_meal_ids(
+        "alice", "2026-12-09", db_path=db_path
+    )[0]
+
+    assert not delete_logged_meal(
+        "bob", "2026-12-09", meal_id, db_path=db_path
+    )
+    assert not delete_logged_meal(
+        "alice", "2026-12-08", meal_id, db_path=db_path
+    )
+
+    assert delete_logged_meal(
+        "alice", "2026-12-09", meal_id, db_path=db_path
+    )
+
+    assert not delete_logged_meal(
+        "alice", "2026-12-09", meal_id, db_path=db_path
+    )
+
+    assert len(get_meals(
+        "bob", "2026-12-09", db_path=db_path
+    )) == 1
+
+    assert len(get_meals(
+        "alice", "2026-12-08", db_path=db_path
+    )) == 1

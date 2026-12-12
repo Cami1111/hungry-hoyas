@@ -98,3 +98,41 @@ def get_meals(username, date_str, db_path=DB_PATH):
     connection.close()
     return [{"meal": row[0], "items": json.loads(row[1]), "totals": json.loads(row[2])}
             for row in rows]
+
+
+def get_meal_ids(username, date_str, db_path=DB_PATH):
+    """Return meal IDs in the same order as get_meals."""
+    connection = connect(db_path)
+
+    try:
+        rows = connection.execute(
+            "SELECT id FROM meal_logs "
+            "WHERE username = ? AND date_str = ? ORDER BY id",
+            (username, date_str),
+        ).fetchall()
+
+        return [row[0] for row in rows]
+
+    finally:
+        connection.close()
+
+
+def delete_logged_meal(username, date_str, log_id, db_path=DB_PATH):
+    """Remove only the specified user's meal on the given date."""
+    if type(log_id) is not int or log_id <= 0:
+        return False
+
+    connection = connect(db_path)
+
+    try:
+        cursor = connection.execute(
+            "DELETE FROM meal_logs "
+            "WHERE id = ? AND username = ? AND date_str = ?",
+            (log_id, username, date_str),
+        )
+
+        connection.commit()
+        return cursor.rowcount == 1
+
+    finally:
+        connection.close()
