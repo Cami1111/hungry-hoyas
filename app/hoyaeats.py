@@ -19,6 +19,7 @@ MENU_URL = "https://www.hoyaeats.com/locations/fresh-food-company/"
 NUTRITION_COLUMNS = ["serving_size", "calories", "protein_g", "carbs_g", "fat_g"]
 MACRO_COLUMNS = ["calories", "protein_g", "carbs_g", "fat_g"]
 RECIPE_URL = "https://www.hoyaeats.com/wp-content/themes/nmc_dining/ajax-content/recipe.php"
+RETRY_FAILED_AFTER = 60 * 60  # seconds to wait before looking up a failed recipe again
 
 # came from Claude: custom request headers are not in the course notes
 HEADERS = {
@@ -124,12 +125,17 @@ def fetch_nutrition_with_retries(recipe_id, tries=3):
     return None
 
 
-def add_nutrition(menu, meal=None, on_update=None):
+def add_nutrition(menu, meal=None, on_update=None, failed=None):
     """Fill nutrition for one meal or the full menu.
 
     Reuse identical recipe IDs across meal periods.
     Save completed lookups progressively when requested.
+    failed maps recipe IDs to the time their lookup last failed. Those recipes are
+    skipped until RETRY_FAILED_AFTER seconds have passed, and the dict is updated.
     """
+    if failed is None:
+        failed = {}
+
     if menu.empty:
         return menu
 
@@ -163,11 +169,18 @@ def add_nutrition(menu, meal=None, on_update=None):
             nutrition = completed.iloc[0][
                 NUTRITION_COLUMNS
             ].to_dict()
+        elif time.time() - failed.get(str(recipe_id), 0) < RETRY_FAILED_AFTER:
+            continue  # failed recently, so do not slow this page load down again
         else:
             nutrition = fetch_nutrition_with_retries(
                 recipe_id
             )
             time.sleep(0.2)
+
+            if nutrition:
+                failed.pop(str(recipe_id), None)
+            else:
+                failed[str(recipe_id)] = time.time()
 
         if not nutrition:
             continue
@@ -205,6 +218,26 @@ def read_cached_menu(path):
     for label in ("dietary", "allergens"):
         menu[label] = menu[label].astype("string").fillna("")
     return menu
+
+
+def failed_path(date_str, data_dir="data"):
+    """Where recipes whose nutrition lookup failed are listed, like data/failed_2026-11-30.csv."""
+    return os.path.join(data_dir, f"failed_{date_str}.csv")
+
+
+def read_failed_lookups(path):
+    """Returns {recipe_id: time of the last failed lookup} from the failed-lookups file."""
+    if not os.path.exists(path):
+        return {}
+    failed = pd.read_csv(path, dtype={"recipe_id": str})
+    return dict(zip(failed["recipe_id"], failed["failed_at"]))
+
+
+def save_failed_lookups(failed, path):
+    """Saves the failed-lookups dict as a CSV with recipe_id and failed_at columns."""
+    rows = [{"recipe_id": recipe_id, "failed_at": failed_at}
+            for recipe_id, failed_at in failed.items()]
+    pd.DataFrame(rows, columns=["recipe_id", "failed_at"]).to_csv(path, index=False)
 
 
 def _save_cached_menu(menu, path):
@@ -266,14 +299,19 @@ def get_menu(date_str, data_dir="data", meal=None):
         )
 
     if missing.any():
+        failed_file = failed_path(date_str, data_dir)
+        failed = read_failed_lookups(failed_file)
+
         menu = add_nutrition(
             menu,
             meal=meal,
             on_update=lambda data: _save_cached_menu(
                 data, path
             ),
+            failed=failed,
         )
 
         _save_cached_menu(menu, path)
+        save_failed_lookups(failed, failed_file)
 
     return menu
