@@ -226,3 +226,4 @@ __marimo__/
 .env
 data/*.db
 data/menu_*.csv
+data/failed_*.csv
