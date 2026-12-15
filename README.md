@@ -251,8 +251,6 @@ hungry-hoyas/
 - Camille Espinos — dining menu data, nutrition calculations, database, and supporting infrastructure
 - Yanelvis Gomez — recommendation system, Flask application, user interface, and application integration
 
-The project builds on an earlier HungryHoyas prototype developed at the WeCode x MLH hackathon by Camille Espinos and Jesse Najera.
-
 **Menu and nutrition data:** [Hoya Hospitality](https://www.hoyaeats.com/locations/fresh-food-company/)
 
 **User interface:** Based on the team's approved HungryHoyas UI Drafts.
