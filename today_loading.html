@@ -1,0 +1,20 @@
+{% extends "bootstrap_layout.html" %}
+
+{% block content %}
+
+<!-- came from Claude: a meta refresh opens the full Today page, and this
+     message stays on screen until the menu is ready. -->
+<meta http-equiv="refresh" content="0;url={{ url_for('today_routes.today') }}">
+
+<div class="text-center py-5" role="status">
+    <div class="spinner-border text-primary mb-4" aria-hidden="true"></div>
+
+    <h1 class="h3">Getting today's menu</h1>
+
+    <p>
+        Your plates will show up here on their own. The first load of
+        the day can take a few minutes, so please keep this page open.
+    </p>
+</div>
+
+{% endblock %}
