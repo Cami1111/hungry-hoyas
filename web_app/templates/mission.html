@@ -134,33 +134,6 @@
         </div>
     </section>
 
-    <!-- Credits and CTA -->
-    <footer class="hh-mission-credits">
-
-        <p>
-            Built by Camille Espinos and Yanelvis Gomez.
-            Based on the HungryHoyas prototype from the
-            WeCode x MLH hackathon, co-built by
-            Camille Espinos and Jesse Najera.
-        </p>
-
-        <p>
-            Menu and nutrition data from
-            <a href="https://www.hoyaeats.com/"
-               target="_blank"
-               rel="noopener noreferrer">
-                Hoya Hospitality
-            </a>.
-            Not affiliated with Georgetown Dining.
-        </p>
-
-        <a class="hh-mission-cta"
-           href="{{ url_for('today_routes.today') if session.get('username') else url_for('profile_routes.profile') }}">
-            Plan my meal
-        </a>
-
-    </footer>
-
 </div>
 
 <style>
@@ -291,41 +264,6 @@ body:has(.hh-mission) main.container {
     font-size: 13.5px;
     line-height: 1.52;
     margin: 0;
-}
-
-.hh-mission-credits {
-    margin-top: 38px;
-    border-top: 1px solid #e2e8ef;
-    padding-top: 19px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: #556a7f;
-}
-
-.hh-mission-credits p {
-    margin: 0 0 5px;
-}
-
-.hh-mission-credits a:not(.hh-mission-cta) {
-    color: #15538b;
-    text-decoration: underline;
-}
-
-.hh-mission-cta {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 13px 25px;
-    border-radius: 11px;
-    background: #15538b;
-    color: white;
-    font-size: 14px;
-    font-weight: 750;
-    text-decoration: none;
-}
-
-.hh-mission-cta:hover {
-    background: #0c3a64;
-    color: white;
 }
 
 @media (max-width: 800px) {
