@@ -252,6 +252,14 @@ def test_menu_cache_survives_failed_nutrition_lookup(
         tmp_path / "menu_2026-12-09.csv"
     ).exists()
 
+    # Pretend the failed lookup happened two hours ago, so it is retried.
+    failed_file = tmp_path / "failed_2026-12-09.csv"
+    failed = hoyaeats.read_failed_lookups(failed_file)
+    hoyaeats.save_failed_lookups(
+        {recipe_id: failed_at - 2 * 60 * 60 for recipe_id, failed_at in failed.items()},
+        failed_file,
+    )
+
     monkeypatch.setattr(
         hoyaeats,
         "fetch_nutrition_with_retries",
@@ -268,3 +276,32 @@ def test_menu_cache_survives_failed_nutrition_lookup(
     assert len(downloads) == 1
 
 
+
+
+def test_failed_lookup_not_retried_on_every_load(tmp_path, monkeypatch):
+    """A recipe whose lookup failed is skipped on the next load, then retried after an hour."""
+    shutil.copy("tests/fixtures/menu_2026-11-30.csv", tmp_path / "menu_2026-11-30.csv")
+    cached = get_menu("2026-11-30", data_dir=tmp_path)
+    cached.loc[cached["recipe_id"] == cached["recipe_id"].iloc[0],
+               ["serving_size", "calories", "protein_g", "carbs_g", "fat_g"]] = None
+    cached.to_csv(tmp_path / "menu_2026-11-30.csv", index=False)
+
+    lookups = []
+
+    def failing_fetch(recipe_id):
+        lookups.append(recipe_id)
+        return None
+
+    monkeypatch.setattr(hoyaeats, "fetch_nutrition_with_retries", failing_fetch)
+    monkeypatch.setattr(hoyaeats.time, "sleep", lambda seconds: None)
+
+    get_menu("2026-11-30", data_dir=tmp_path)
+    assert len(lookups) == 1
+
+    get_menu("2026-11-30", data_dir=tmp_path)
+    assert len(lookups) == 1  # skipped: it failed less than an hour ago
+
+    real_time = hoyaeats.time.time
+    monkeypatch.setattr(hoyaeats.time, "time", lambda: real_time() + 2 * 60 * 60)
+    get_menu("2026-11-30", data_dir=tmp_path)
+    assert len(lookups) == 2  # retried after the hour passed
