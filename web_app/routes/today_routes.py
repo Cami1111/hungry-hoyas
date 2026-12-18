@@ -12,6 +12,7 @@ from flask import (
     current_app,
     Blueprint,
     flash,
+    get_flashed_messages,
     redirect,
     render_template,
     request,
@@ -176,6 +177,18 @@ def today():
         flash("Profile not found. Please sign in again.", "warning")
         return redirect(url_for("home_routes.home"))
 
+
+    # After a profile save, show a short loading page first, so the
+    # student is on Today while the menu loads.
+    if session.pop("show_today_loading", False):
+        messages = get_flashed_messages(with_categories=True)
+        page = render_template("today_loading.html")
+
+        # Keep the saved message for the full Today page.
+        for category, message in messages:
+            flash(message, category)
+
+        return page
 
     # Load today's real dining hall menu using Eastern time.
     date_str = datetime.now(EASTERN).strftime("%Y-%m-%d")

@@ -198,4 +198,7 @@ def profile():
 
     flash("Your profile has been saved!", "success")
 
+    # Open Today right away, then load the menu (it can be slow).
+    session["show_today_loading"] = True
+
     return redirect(url_for("today_routes.today"))
