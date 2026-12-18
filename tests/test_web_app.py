@@ -2017,3 +2017,55 @@ def test_unlog_rejects_invalid_token(tmp_path):
     assert len(get_meals(
         "token_student", date_str, db_path=db_path
     )) == 1
+
+
+def test_today_loading_after_profile_save(tmp_path):
+    """Check that saving opens Today before the menu is loaded."""
+    from unittest.mock import patch
+
+    import pandas as pd
+
+    from app.db import init_db
+    from app.hoyaeats import MENU_COLUMNS
+
+    db_path = str(tmp_path / "loading.db")
+    init_db(db_path)
+
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "testing-only",
+        "DATABASE_PATH": db_path,
+    })
+    client = app.test_client()
+
+    form = {
+        "username": "loadingstudent",
+        "goal_mode": "manual",
+        "calories": "2000",
+        "protein_g": "120",
+        "carbs_g": "220",
+        "fat_g": "65",
+        "diet": "",
+    }
+
+    empty_menu = pd.DataFrame(columns=MENU_COLUMNS)
+
+    with patch(
+        "web_app.routes.today_routes.get_menu",
+        return_value=empty_menu,
+    ) as mock_menu:
+        # First save creates the profile, second save edits it.
+        for _ in range(2):
+            mock_menu.reset_mock()
+
+            response = client.post(
+                "/profile", data=form, follow_redirects=True
+            )
+            assert response.request.path == "/today"
+            assert b"Getting today" in response.data
+            mock_menu.assert_not_called()
+
+            # The next request shows the full page and saved message.
+            response = client.get("/today")
+            assert b"Getting today" not in response.data
+            assert b"Your profile has been saved!" in response.data
